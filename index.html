@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D&amp;M Academy | Formación de Élite</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* ════════════════════════════
+           VARIABLES — Perú · Italia · USA
+        ════════════════════════════ */
+        :root {
+            --navy:      #002868;
+            --navy-mid:  #1A3D9A;
+            --red:       #C8102E;
+            --green:     #009246;
+            --cream:     #F7F8FC;
+            --dark-bg:   #071540;
+            --text-main: #111827;
+            --text-light:#6B7280;
+            --gold:      #E5A812;
+            --shadow:    0 16px 40px -8px rgba(0,0,0,.12);
+            --btn-grad:  linear-gradient(135deg,#002868,#1A3D9A);
+            --hero-grad: linear-gradient(135deg,#071540 0%,#0D2260 55%,#12306B 100%);
+        }
+
+        *,::before,::after { margin:0; padding:0; box-sizing:border-box; font-family:'Outfit',sans-serif; }
+        html { scroll-behavior:smooth; }
+        body { background:var(--cream); color:var(--text-main); overflow-x:hidden; }
+
+        /* ── GLOBAL PARTICLES CANVAS ── */
+        #globalCanvas {
+            position:fixed; inset:0;
+            width:100vw; height:100vh;
+            z-index:0; pointer-events:none;
+        }
+
+        /* everything sits above canvas */
+        .flag-stripe, header, .hero, .stats-bar,
+        .section-wrap, .testimonials-section, .about-section, footer,
+        .chatbot-container, .cookie-banner {
+            position:relative; z-index:1;
+        }
+
+        /* ── SCROLL REVEAL ── */
+        .reveal       { opacity:0; transform:translateY(40px);   transition:opacity .7s ease,transform .7s ease; }
+        .reveal-left  { opacity:0; transform:translateX(-50px);  transition:opacity .7s ease,transform .7s ease; }
+        .reveal-right { opacity:0; transform:translateX(50px);   transition:opacity .7s ease,transform .7s ease; }
+        .reveal.visible,.reveal-left.visible,.reveal-right.visible { opacity:1; transform:none; }
+
+        /* ── FLAG STRIPE ── */
+        .flag-stripe {
+            height:5px;
+            background:linear-gradient(to right,
+                var(--red) 0% 33.3%, white 33.3% 66.6%, var(--green) 66.6% 100%);
+        }
+
+        /* ════════════════
+           HEADER
+        ════════════════ */
+        header {
+            background:rgba(255,255,255,.97);
+            backdrop-filter:blur(14px);
+            border-bottom:1px solid rgba(0,40,104,.1);
+            padding:.4rem 0; position:sticky; top:0; z-index:1000;
+            transition:box-shadow .3s, padding .3s;
+        }
+        header.scrolled { box-shadow:0 4px 24px rgba(0,40,104,.12); padding:.2rem 0; }
+        header.scrolled .logo-img { height:74px; animation:none; }
+
+        nav {
+            max-width:1400px; margin:0 auto;
+            display:flex; justify-content:space-between; align-items:center;
+            padding:0 2rem;
+        }
+
+        .logo { font-size:1.75rem; font-weight:900; color:var(--dark-bg); display:flex; align-items:center; gap:14px; text-decoration:none; }
+        .logo-img {
+            height:100px; width:auto; border-radius:14px; object-fit:contain;
+            transition:all .4s cubic-bezier(.25,.46,.45,.94);
+            filter:drop-shadow(0 4px 16px rgba(0,40,104,.45)) drop-shadow(0 1px 3px rgba(0,0,0,.2));
+            animation:logoFloat 4s ease-in-out infinite, logoShine 6s ease-in-out infinite;
+        }
+        .logo-img:hover { transform:scale(1.08) rotate(-2deg); filter:drop-shadow(0 8px 28px rgba(0,40,104,.6)) drop-shadow(0 2px 6px rgba(200,16,46,.3)); }
+        .logo-brand { display:flex; flex-direction:column; line-height:1.1; position:relative; padding-bottom:10px; }
+        .logo-brand::after { content:''; position:absolute; bottom:4px; left:0; width:100%; height:3px; border-radius:3px; background:linear-gradient(to right, #009246 33%, #fff 33% 66%, #CE2B37 66%); }
+        .logo-brand::before { content:''; position:absolute; bottom:0; left:0; width:100%; height:3px; border-radius:3px; background:linear-gradient(to right, #D91023 33%, #fff 33% 66%, #D91023 66%); }
+        .logo-brand .brand-dm { font-size:1.6rem; font-weight:900; color:var(--navy); letter-spacing:1px; }
+        .logo-brand .brand-academy { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:3.5px; color:var(--text-light); }
+        header.scrolled .logo-brand .brand-dm { font-size:1.2rem; }
+        header.scrolled .logo-brand .brand-academy { font-size:.6rem; letter-spacing:2.5px; }
+        @keyframes logoFloat {
+            0%,100% { transform:translateY(0); }
+            50% { transform:translateY(-4px); }
+        }
+        @keyframes logoShine {
+            0%,100% { filter:drop-shadow(0 4px 16px rgba(0,40,104,.45)) drop-shadow(0 1px 3px rgba(0,0,0,.2)); }
+            50% { filter:drop-shadow(0 4px 20px rgba(0,40,104,.55)) drop-shadow(0 2px 8px rgba(229,168,18,.25)); }
+        }
+
+        /* ── NAV LINKS WITH DROPDOWNS ── */
+        .nav-links { display:flex; gap:.3rem; list-style:none; align-items:center; }
+        .nav-links > li { position:relative; padding-bottom:12px; margin-bottom:-12px; }
+        .nav-links > li > a {
+            color:var(--text-main); text-decoration:none; font-weight:600;
+            font-size:.9rem; transition:color .25s; padding:.6rem .85rem; position:relative;
+            display:flex; align-items:center; gap:5px; border-radius:8px;
+        }
+        .nav-links > li > a:visited { color:var(--text-main); }
+        .nav-links > li > a:hover { color:var(--navy); background:rgba(0,40,104,.04); }
+        .nav-links > li > a .arrow { font-size:.55rem; transition:transform .3s; opacity:.5; color:inherit; }
+        .nav-links > li:hover > a .arrow { transform:rotate(180deg); opacity:1; }
+
+        /* ── DROPDOWN PANEL ── */
+        .nav-dropdown {
+            position:absolute; top:calc(100% + 8px); left:50%; transform:translateX(-50%);
+            background:white; border-radius:16px; padding:1rem;
+            box-shadow:0 20px 50px rgba(0,40,104,.18); border:1px solid rgba(0,40,104,.08);
+            min-width:260px; opacity:0; visibility:hidden;
+            transition:all .3s cubic-bezier(.165,.84,.44,1);
+            transform:translateX(-50%) translateY(8px);
+        }
+        .nav-links > li:hover .nav-dropdown {
+            opacity:1; visibility:visible;
+            transform:translateX(-50%) translateY(0);
+        }
+        .nav-dropdown::before {
+            content:''; position:absolute; top:-14px; left:0; right:0; height:14px;
+        }
+        .nav-dropdown::after {
+            content:''; position:absolute; top:-8px; left:50%; transform:translateX(-50%);
+            width:16px; height:8px;
+            background:white; clip-path:polygon(50% 0%,0% 100%,100% 100%);
+        }
+        .dd-item {
+            display:flex; align-items:center; gap:12px; padding:.7rem 1rem;
+            border-radius:10px; text-decoration:none; color:var(--text-main);
+            transition:all .2s; font-size:.88rem; font-weight:600;
+        }
+        .dd-item:hover { background:rgba(0,40,104,.06); transform:translateX(4px); }
+        .dd-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
+        .dd-item > div { display:flex;flex-direction:column; } .dd-item > div span { display:block; font-size:.7rem; color:var(--text-light); font-weight:500; margin-top:2px; }
+        .dd-divider { height:1px; background:#f0f2f8; margin:.5rem .5rem; }
+        .nav-dropdown.wide { min-width:520px; display:grid; grid-template-columns:1fr 1fr; }
+        .nav-dropdown.wide .dd-divider { grid-column:1/-1; }
+        .nav-dropdown.wide .dd-header { grid-column:1/-1; padding:.3rem 1rem .1rem; font-size:.68rem; font-weight:800; text-transform:uppercase; letter-spacing:1.5px; color:var(--text-light); }
+        .nav-dropdown.mega { min-width:720px; display:grid; grid-template-columns:1fr 1fr 1fr; padding:.8rem; }
+        .nav-dropdown.mega .dd-divider { grid-column:1/-1; }
+        .nav-dropdown.mega .dd-header { grid-column:1/-1; padding:.3rem .8rem .1rem; font-size:.68rem; font-weight:800; text-transform:uppercase; letter-spacing:1.5px; color:var(--text-light); }
+        .nav-dropdown.mega .dd-item { padding:.5rem .8rem; font-size:.82rem; gap:8px; }
+        .nav-dropdown.mega .dd-icon { width:30px; height:30px; border-radius:8px; font-size:.95rem; }
+        .nav-dropdown.mega .dd-item > div span { font-size:.65rem; }
+
+        /* ── CTA BUTTON — INSCRÍBETE (eye-catching) ── */
+        .nav-btns { display:flex; align-items:center; gap:.6rem; }
+        .btn-portal { background:var(--btn-grad);color:white;padding:.6rem 1.3rem;border-radius:50px;font-weight:700;font-size:.85rem;text-decoration:none;border:none;cursor:pointer;transition:all .3s;display:inline-flex;align-items:center;gap:6px; }
+        .btn-portal:hover { transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,40,104,.35); }
+        .btn-inscribete {
+            background:linear-gradient(135deg,var(--red),#E84060,#FF6B6B);
+            color:white; padding:.7rem 1.6rem;
+            border-radius:50px; font-weight:800; font-size:.9rem;
+            text-decoration:none; border:none; cursor:pointer;
+            box-shadow:0 4px 18px rgba(200,16,46,.4);
+            transition:all .3s; display:inline-flex; align-items:center; gap:8px;
+            position:relative; overflow:hidden;
+            animation:ctaPulse 2.5s ease-in-out infinite;
+        }
+        .btn-inscribete:hover {
+            transform:translateY(-3px) scale(1.04);
+            box-shadow:0 10px 32px rgba(200,16,46,.55);
+        }
+        @keyframes ctaPulse {
+            0%,100% { box-shadow:0 4px 18px rgba(200,16,46,.4); }
+            50% { box-shadow:0 4px 28px rgba(200,16,46,.65), 0 0 0 6px rgba(200,16,46,.12); }
+        }
+        .btn-inscribete::before {
+            content:''; position:absolute; top:0; left:-80%;
+            width:60%; height:100%;
+            background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);
+            transform:skewX(-20deg);
+            animation:btnShine 3s ease-in-out infinite;
+        }
+        @keyframes btnShine { 0%{left:-80%} 100%{left:130%} }
+        .btn-inscribete .pulse-dot {
+            width:8px; height:8px; border-radius:50%; background:white;
+            animation:pulseDot 1.5s infinite;
+        }
+        @keyframes pulseDot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.6)} }
+
+        /* ── Primary CTA button (general) ── */
+        .btn-main {
+            background:var(--btn-grad); color:white; padding:.75rem 1.8rem;
+            border-radius:10px; font-weight:700; font-size:.95rem;
+            text-decoration:none; border:none; cursor:pointer;
+            box-shadow:0 6px 18px rgba(0,40,104,.3); transition:all .3s;
+            display:inline-flex; align-items:center; gap:8px;
+            position:relative; overflow:hidden;
+        }
+        .btn-main:hover { transform:translateY(-3px); box-shadow:0 14px 32px rgba(0,40,104,.45); }
+
+        /* Outline white button (used in hero) */
+        .btn-outline-w {
+            background:transparent;
+            border:2px solid rgba(255,255,255,.4);
+            color:white; padding:.73rem 1.8rem; border-radius:10px;
+            font-weight:700; font-size:.95rem; cursor:pointer; transition:all .3s;
+            text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+        }
+        .btn-outline-w:hover { background:rgba(255,255,255,.12); border-color:white; transform:translateY(-2px); }
+
+        /* ── Hamburger ── */
+        .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; padding:4px; z-index:1001; }
+        .hamburger span { width:26px; height:3px; background:var(--dark-bg); border-radius:2px; transition:all .35s; display:block; }
+        .hamburger.open span:nth-child(1) { transform:translateY(8px) rotate(45deg); }
+        .hamburger.open span:nth-child(2) { opacity:0; }
+        .hamburger.open span:nth-child(3) { transform:translateY(-8px) rotate(-45deg); }
+
+        /* ── Mobile menu overlay ── */
+        .mobile-menu {
+            display:none; position:fixed; inset:0; z-index:999;
+            background:rgba(7,21,64,.97); backdrop-filter:blur(14px);
+            flex-direction:column; align-items:center; justify-content:center; gap:2.5rem;
+        }
+        .mobile-menu.open { display:flex; animation:menuFade .35s ease; }
+        @keyframes menuFade { from{opacity:0;transform:scale(.96)} to{opacity:1;transform:scale(1)} }
+        .mobile-menu a { color:white; text-decoration:none; font-size:2rem; font-weight:900; transition:color .25s; }
+        .mobile-menu a:hover { color:var(--gold); }
+        .mobile-menu .btn-main { font-size:1.1rem; padding:1rem 2.5rem; }
+
+        /* ════════════════
+           HERO SLIDER
+        ════════════════ */
+        .hero {
+            background:var(--hero-grad); color:white;
+            position:relative; overflow:hidden;
+        }
+        .hero-overlay {
+            position:absolute; inset:0; pointer-events:none; z-index:0;
+            background:
+                radial-gradient(ellipse at 10% 70%,rgba(0,146,70,.22) 0%,transparent 45%),
+                radial-gradient(ellipse at 92% 10%,rgba(200,16,46,.18) 0%,transparent 45%),
+                radial-gradient(ellipse at 55% 115%,rgba(229,168,18,.12) 0%,transparent 40%);
+            transition:background 1s;
+        }
+        .hero-deco { position:absolute; border-radius:50%; border:1px solid rgba(255,255,255,.06); pointer-events:none; }
+        .deco-1 { width:550px; height:550px; top:-220px; right:-160px; }
+        .deco-2 { width:320px; height:320px; bottom:-110px; left:4%; }
+
+        /* SLIDE CONTAINER */
+        .hero-slider { position:relative; z-index:1; }
+        .hero-slide {
+            max-width:1400px; margin:0 auto;
+            display:grid; grid-template-columns:1fr 1fr;
+            align-items:center; gap:4rem;
+            padding:6.5rem 2rem 8rem;
+            position:absolute; inset:0; width:100%;
+            opacity:0; pointer-events:none;
+            transition:opacity .8s ease, transform .8s ease;
+            transform:translateX(40px);
+        }
+        .hero-slide.active {
+            position:relative; opacity:1; pointer-events:auto;
+            transform:translateX(0);
+        }
+        .hero-slide.exit {
+            opacity:0; transform:translateX(-40px);
+        }
+
+        /* SLIDE TEXT ANIMATIONS */
+        .hero-slide.active .h-anim-1 { animation:slideUp .7s ease .1s both; }
+        .hero-slide.active .h-anim-2 { animation:slideUp .7s ease .25s both; }
+        .hero-slide.active .h-anim-3 { animation:slideUp .7s ease .4s both; }
+        .hero-slide.active .h-anim-4 { animation:slideUp .7s ease .55s both; }
+        .hero-slide.active .h-anim-img { animation:zoomIn .9s ease .2s both; }
+        @keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes zoomIn { from{opacity:0;transform:scale(.85)} to{opacity:1;transform:scale(1)} }
+
+        /* SLIDE PROGRESS BAR */
+        .hero-progress { position:absolute; bottom:0; left:0; right:0; z-index:10; display:flex; height:4px; }
+        .hero-prog-seg { flex:1; background:rgba(255,255,255,.15); position:relative; overflow:hidden; cursor:pointer; transition:background .3s; }
+        .hero-prog-seg:hover { background:rgba(255,255,255,.25); }
+        .hero-prog-fill { position:absolute; left:0; top:0; bottom:0; width:0; background:var(--gold); transition:width .1s linear; }
+        .hero-prog-seg.done .hero-prog-fill { width:100%!important; background:rgba(255,255,255,.35); transition:none; }
+        .hero-prog-seg.active .hero-prog-fill { background:var(--gold); }
+
+        /* SLIDE DOTS */
+        .hero-dots { position:absolute; bottom:24px; left:50%; transform:translateX(-50%); z-index:10; display:flex; gap:10px; }
+        .hero-dot { width:12px; height:12px; border-radius:50%; background:rgba(255,255,255,.25); cursor:pointer; transition:all .4s; border:2px solid transparent; }
+        .hero-dot.active { background:var(--gold); width:36px; border-radius:8px; box-shadow:0 0 14px rgba(229,168,18,.5); }
+
+        .hero-eyebrow {
+            display:inline-flex; align-items:center; gap:8px;
+            background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2);
+            color:rgba(255,255,255,.92); font-weight:700; text-transform:uppercase;
+            letter-spacing:1.5px; font-size:.75rem; padding:6px 18px;
+            border-radius:30px; margin-bottom:1.6rem;
+        }
+        .hero-text h1 { font-size:4rem; font-weight:900; line-height:1.06; margin-bottom:1.4rem; }
+        .hero-text h1 em { font-style:normal; background:linear-gradient(135deg,var(--gold),#FFD770); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .hero-text p { font-size:1.15rem; opacity:.78; line-height:1.7; margin-bottom:2.5rem; }
+        .hero-btns { display:flex; gap:1rem; flex-wrap:wrap; }
+
+        /* SLIDE 2 — CTA MATRÍCULA */
+        .hero-s2-visual { position:relative; display:flex; align-items:center; justify-content:center; }
+        .s2-img { width:100%; max-width:480px; border-radius:28px; box-shadow:0 24px 60px rgba(0,0,0,.35); position:relative; z-index:2; }
+        .s2-badge { position:absolute; z-index:5; background:white; border-radius:16px; padding:1rem 1.3rem; box-shadow:0 10px 30px rgba(0,0,0,.2); animation:floatAnim 4s ease-in-out infinite; }
+        .s2-badge-1 { top:10%; right:-10px; }
+        .s2-badge-2 { bottom:15%; left:-10px; animation-delay:-2s; }
+        .s2-badge strong { display:block; font-size:1.6rem; font-weight:900; color:var(--navy); line-height:1; }
+        .s2-badge span { font-size:.72rem; color:var(--text-light); font-weight:600; }
+        .s2-urgency { display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg,#FF4444,#CC0000); color:white; font-weight:800; font-size:.85rem; padding:10px 20px; border-radius:50px; animation:urgPulse 1.8s infinite; margin-bottom:1.2rem; }
+        @keyframes urgPulse { 0%,100%{box-shadow:0 0 0 0 rgba(255,68,68,.4)} 50%{box-shadow:0 0 0 10px rgba(255,68,68,0)} }
+        .s2-features { display:flex; gap:1.2rem; margin-top:1.5rem; flex-wrap:wrap; }
+        .s2-feat { display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.15); padding:8px 16px; border-radius:12px; font-size:.82rem; font-weight:600; }
+
+        /* SLIDE 3 — CERTIFICADOS Y DESCUENTOS */
+        .s3-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+        .s3-card { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15); border-radius:20px; padding:1.5rem; text-align:center; transition:all .4s; position:relative; overflow:hidden; }
+        .s3-card:hover { background:rgba(255,255,255,.14); transform:translateY(-5px); }
+        .s3-card-icon { font-size:2.8rem; margin-bottom:.8rem; display:block; }
+        .s3-card h3 { font-size:1rem; font-weight:800; margin-bottom:.4rem; }
+        .s3-card p { font-size:.78rem; opacity:.7; line-height:1.5; }
+        .s3-card .s3-ribbon { position:absolute; top:12px; right:-28px; background:var(--red); color:white; font-size:.65rem; font-weight:800; padding:4px 32px; transform:rotate(45deg); letter-spacing:.5px; }
+        .s3-discount { background:linear-gradient(135deg,rgba(229,168,18,.2),rgba(255,215,112,.12))!important; border-color:rgba(229,168,18,.4)!important; }
+        .s3-discount h3 { color:var(--gold); }
+        .s3-big-offer { display:flex; align-items:center; gap:1.5rem; background:linear-gradient(135deg,rgba(200,16,46,.2),rgba(255,68,68,.1)); border:2px solid rgba(200,16,46,.3); border-radius:20px; padding:1.5rem 2rem; margin-top:1rem; grid-column:1/-1; }
+        .s3-big-num { font-size:3.5rem; font-weight:900; color:var(--gold); line-height:1; text-shadow:0 2px 20px rgba(229,168,18,.4); }
+        .s3-big-text h3 { font-size:1.1rem; font-weight:800; margin-bottom:.3rem; }
+        .s3-big-text p { font-size:.8rem; opacity:.7; }
+        .s3-timer { display:inline-flex; gap:.5rem; margin-top:.5rem; }
+        .s3-timer span { background:rgba(255,255,255,.15); padding:6px 12px; border-radius:8px; font-weight:900; font-size:1.1rem; min-width:42px; text-align:center; }
+        .s3-timer small { font-size:.6rem; display:block; opacity:.6; font-weight:600; }
+
+        /* Floating image card — CAROUSEL */
+        .hero-img-wrap { position:relative; }
+        .hero-carousel { position:relative; width:100%; border-radius:24px; overflow:hidden; box-shadow:22px 22px 0 var(--red); z-index:2; aspect-ratio:4/3; }
+        .hero-carousel img {
+            position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+            opacity:0; transition:opacity 1.2s ease, transform 1.2s ease;
+            transform:scale(1.06);
+        }
+        .hero-carousel img.active { opacity:1; transform:scale(1); }
+        .carousel-label {
+            position:absolute; bottom:0; left:0; right:0; z-index:5;
+            background:linear-gradient(0deg,rgba(7,21,64,.92) 0%,rgba(7,21,64,.55) 60%,transparent 100%);
+            padding:2.2rem 1.8rem 1.4rem; text-align:center;
+            transition:opacity .8s;
+        }
+        .carousel-label h3 { font-size:1.25rem; font-weight:900; color:white; margin-bottom:.3rem; }
+        .carousel-label p { font-size:.82rem; color:rgba(255,255,255,.7); font-weight:500; }
+        .carousel-dots { position:absolute; bottom:12px; left:50%; transform:translateX(-50%); z-index:6; display:flex; gap:8px; }
+        .carousel-dots span {
+            width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.35);
+            cursor:pointer; transition:all .3s; border:2px solid transparent;
+        }
+        .carousel-dots span.active { background:var(--gold); width:28px; border-radius:10px; }
+
+        .float-card {
+            position:absolute; background:white; color:var(--text-main);
+            border-radius:16px; padding:1rem 1.4rem;
+            box-shadow:0 12px 32px rgba(0,0,0,.18); z-index:10;
+            animation:floatAnim 4s ease-in-out infinite;
+        }
+        .float-card:nth-child(3) { animation-delay:-2s; }
+        @keyframes floatAnim { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+        .float-top { top:-18px; right:-18px; display:flex; align-items:center; gap:12px; }
+        .float-bottom { bottom:-18px; left:-18px; }
+        .float-num { font-size:1.9rem; font-weight:900; color:var(--navy); line-height:1; }
+        .float-label { font-size:.74rem; color:var(--text-light); font-weight:600; }
+        .float-sub { font-size:.7rem; color:var(--green); margin-top:2px; font-weight:700; }
+        .flags-row { display:flex; gap:6px; margin-top:6px; font-size:1.1rem; }
+
+        /* ════════════════
+           STATS BAR
+        ════════════════ */
+        .stats-bar {
+            background:var(--dark-bg); color:white;
+            padding:3.5rem 2rem;
+            display:grid; grid-template-columns:repeat(4,1fr);
+            gap:2rem; text-align:center;
+            overflow:hidden;
+        }
+        .stats-bar::before {
+            content:''; position:absolute; inset:0; pointer-events:none;
+            background:radial-gradient(ellipse at 20% 50%,rgba(0,146,70,.18) 0%,transparent 55%),
+                       radial-gradient(ellipse at 80% 50%,rgba(200,16,46,.14) 0%,transparent 55%);
+        }
+        .stat h3 { font-size:3rem; color:var(--gold); margin-bottom:.4rem; font-weight:900; }
+        .stat p { font-size:.82rem; text-transform:uppercase; letter-spacing:2px; opacity:.7; }
+
+        /* ════════════════
+           SECTION COMMON
+        ════════════════ */
+        .section-wrap { max-width:1400px; margin:5.5rem auto; padding:0 2rem; }
+        .section-header { text-align:center; margin-bottom:3.5rem; }
+        .section-header .tag {
+            display:inline-block; background:rgba(0,40,104,.08); color:var(--navy);
+            font-size:.76rem; font-weight:800; text-transform:uppercase; letter-spacing:2px;
+            padding:5px 16px; border-radius:30px; margin-bottom:1rem;
+            border:1px solid rgba(0,40,104,.15);
+        }
+        .section-header h2 { font-size:2.8rem; font-weight:900; color:var(--dark-bg); margin-bottom:.8rem; }
+        .section-header h2 em { font-style:normal; color:var(--red); }
+        .section-header p { color:var(--text-light); font-size:1.05rem; }
+        .link-all {
+            display:inline-flex; align-items:center; gap:6px;
+            margin-top:1.2rem; color:var(--navy); font-weight:700;
+            text-decoration:none; font-size:.95rem; transition:all .3s;
+        }
+        .link-all:hover { gap:10px; color:var(--red); }
+        .level-cta-btn { display:flex;align-items:center;gap:16px;padding:1.2rem 2rem;border-radius:18px;color:white;text-decoration:none;font-weight:700;transition:all .35s;position:relative;overflow:hidden; }
+        .level-cta-btn:hover { transform:translateY(-4px);filter:brightness(1.1); }
+        .level-cta-btn::before { content:'';position:absolute;top:0;left:-80%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);transform:skewX(-20deg);animation:btnShine 4s ease-in-out infinite; }
+        .level-cta-btn strong { display:block;font-size:1.05rem; }
+        .level-cta-btn div { display:flex;flex-direction:column; }
+
+        /* ════════════════
+           AREA CARDS PREVIEW
+        ════════════════ */
+        .cards-preview { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:2rem; }
+        .preview-card {
+            background:white; border-radius:20px; box-shadow:var(--shadow);
+            overflow:hidden; border:1.5px solid rgba(0,0,0,.04);
+            transition:transform .35s,box-shadow .35s; cursor:default;
+        }
+        .preview-card:hover { transform:translateY(-10px) scale(1.01); box-shadow:0 28px 56px -10px rgba(0,40,104,.2); }
+        .pc-top { height:5px; }
+        .pc-body { padding:1.8rem; }
+        .pc-icon { font-size:2.4rem; margin-bottom:1rem; display:block; transition:transform .3s; }
+        .preview-card:hover .pc-icon { transform:scale(1.2) rotate(-5deg); }
+        .pc-body h3 { font-size:1.3rem; font-weight:800; color:var(--dark-bg); margin-bottom:.5rem; }
+        .pc-body p { color:var(--text-light); font-size:.9rem; line-height:1.55; }
+        .pc-level { display:inline-block; margin-top:1rem; padding:4px 12px; border-radius:20px; font-size:.7rem; font-weight:800; text-transform:uppercase; letter-spacing:.5px; }
+
+        /* ════════════════
+           SCHEDULE
+        ════════════════ */
+        .schedule-box { background:white; border-radius:24px; padding:3.5rem; box-shadow:var(--shadow); margin-top:4rem; }
+        .schedule-box h2 { font-size:1.8rem; font-weight:900; color:var(--dark-bg); margin-bottom:2rem; text-align:center; }
+        .tabs { display:flex; justify-content:center; gap:1rem; margin-bottom:2.5rem; flex-wrap:wrap; }
+        .tab-btn { background:transparent; border:2px solid #dde4f0; padding:.8rem 2rem; border-radius:10px; font-weight:700; font-size:.9rem; color:var(--text-light); cursor:pointer; transition:all .3s; }
+        .tab-btn.active,.tab-btn:hover { background:var(--navy); color:white; border-color:var(--navy); box-shadow:0 6px 18px rgba(0,40,104,.25); }
+        .schedule-row { display:flex; justify-content:space-between; align-items:center; padding:1.2rem 1.5rem; border-bottom:1px solid #f0f2f8; transition:all .3s; border-radius:10px; }
+        .schedule-row:hover { background:#f4f6ff; padding-left:2rem; }
+        .s-time { font-weight:800; color:var(--navy); min-width:160px; font-size:.95rem; }
+        .s-class { font-weight:600; color:var(--dark-bg); flex:1; }
+        .s-instructor { color:var(--text-light); font-size:.88rem; }
+
+        /* ════════════════
+           TESTIMONIALS
+        ════════════════ */
+        .testimonials-section {
+            background:linear-gradient(135deg,var(--dark-bg) 0%,#0D2260 60%,#12306B 100%);
+            color:white; padding:6rem 2rem;
+            overflow:hidden;
+        }
+        .testimonials-section::before {
+            content:''; position:absolute; inset:0; pointer-events:none;
+            background:radial-gradient(ellipse at 15% 50%,rgba(0,146,70,.18) 0%,transparent 50%),
+                       radial-gradient(ellipse at 85% 30%,rgba(200,16,46,.14) 0%,transparent 50%);
+        }
+        .testi-inner { position:relative; z-index:1; }
+        .testimonials-section .section-header .tag { background:rgba(255,255,255,.1); color:rgba(255,255,255,.85); border-color:rgba(255,255,255,.2); }
+        .testimonials-section .section-header h2 { color:white; }
+        .testimonials-section .section-header h2 em { color:var(--gold); -webkit-text-fill-color:var(--gold); background:none; }
+        .testimonials-section .section-header p { color:rgba(255,255,255,.65); }
+
+        .testi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:2rem; max-width:1300px; margin:0 auto; }
+        .testi-card {
+            background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12);
+            border-radius:20px; padding:2rem;
+            backdrop-filter:blur(8px); transition:all .35s;
+            position:relative; overflow:hidden;
+        }
+        .testi-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(to right,var(--red),var(--gold)); }
+        .testi-card:hover { transform:translateY(-8px); background:rgba(255,255,255,.12); box-shadow:0 24px 50px rgba(0,0,0,.25); }
+        .testi-stars { display:flex; gap:3px; margin-bottom:1rem; }
+        .testi-stars span { color:var(--gold); font-size:1.1rem; }
+        .testi-text { font-size:.96rem; line-height:1.7; opacity:.9; margin-bottom:1.5rem; font-style:italic; }
+        .testi-text::before { content:'"'; font-size:3rem; color:rgba(255,255,255,.15); line-height:.5; float:left; margin-right:8px; font-family:Georgia,serif; }
+        .testi-author { display:flex; align-items:center; gap:12px; margin-top:1rem; }
+        .testi-avatar { width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1.1rem; color:white; flex-shrink:0; }
+        .testi-name { font-weight:800; font-size:.95rem; }
+        .testi-role { font-size:.78rem; opacity:.65; margin-top:2px; }
+        .testi-flag { position:absolute; top:1.2rem; right:1.2rem; font-size:1.3rem; }
+
+        /* ════════════════
+           CHATBOT
+        ════════════════ */
+        .chatbot-container { position:fixed; bottom:28px; right:28px; z-index:9999; }
+        .chat-btn {
+            width:64px; height:64px; background:var(--btn-grad); border-radius:50%;
+            display:flex; align-items:center; justify-content:center; color:white;
+            cursor:pointer; box-shadow:0 8px 24px rgba(0,40,104,.45);
+            transition:all .3s cubic-bezier(.175,.885,.32,1.275); position:relative;
+        }
+        .chat-btn:hover { transform:scale(1.12); }
+        .chat-badge { position:absolute; top:-3px; right:-3px; width:18px; height:18px; background:var(--red); border-radius:50%; border:2px solid white; font-size:.6rem; color:white; display:flex; align-items:center; justify-content:center; font-weight:900; animation:pulseBadge 2s infinite; }
+        @keyframes pulseBadge { 0%,100%{transform:scale(1)} 50%{transform:scale(1.3)} }
+        .chat-box { position:absolute; bottom:82px; right:0; width:370px; height:490px; background:white; border-radius:22px; box-shadow:0 24px 60px rgba(0,0,0,.18); display:flex; flex-direction:column; overflow:hidden; transform-origin:bottom right; transform:scale(0); opacity:0; transition:all .4s cubic-bezier(.165,.84,.44,1); }
+        .chat-box.active { transform:scale(1); opacity:1; }
+        .chat-header { background:var(--btn-grad); color:white; padding:1.4rem 1.6rem; display:flex; justify-content:space-between; align-items:center; }
+        .chat-status { font-size:.72rem; opacity:.85; margin-top:3px; display:flex; align-items:center; gap:5px; }
+        .chat-dot { width:7px; height:7px; background:#4EFF91; border-radius:50%; animation:pulseBadge 1.5s infinite; }
+        .chat-content { flex:1; padding:1.4rem; overflow-y:auto; background:#F2F4FB; display:flex; flex-direction:column; gap:1rem; }
+        .msg { max-width:82%; padding:11px 15px; border-radius:14px; font-size:.92rem; line-height:1.5; }
+        .bot-msg { background:white; align-self:flex-start; border-bottom-left-radius:3px; box-shadow:0 2px 8px rgba(0,0,0,.07); }
+        .user-msg { background:var(--navy); color:white; align-self:flex-end; border-bottom-right-radius:3px; }
+        .chat-actions { padding:.9rem; background:white; border-top:1px solid #eef0f8; display:flex; flex-wrap:wrap; gap:7px; }
+        .action-chip { background:#edf0fa; border:1px solid #d8dcf0; padding:6px 12px; border-radius:20px; font-size:.82rem; cursor:pointer; transition:.25s; color:var(--text-main); font-weight:600; }
+        .action-chip:hover { background:var(--navy); color:white; border-color:var(--navy); transform:translateY(-2px); }
+
+        /* ════════════════
+           COOKIE BANNER
+        ════════════════ */
+        .cookie-banner {
+            position:fixed; bottom:-200px; left:50%; transform:translateX(-50%);
+            width:calc(100% - 4rem); max-width:800px;
+            background:var(--dark-bg); color:white;
+            border-radius:20px; padding:1.5rem 2rem;
+            box-shadow:0 -4px 40px rgba(0,0,0,.3);
+            z-index:9998; display:flex; align-items:center; gap:2rem; flex-wrap:wrap;
+            border:1px solid rgba(255,255,255,.08);
+            transition:bottom .6s cubic-bezier(.175,.885,.32,1.275);
+        }
+        .cookie-banner.show { bottom:2rem; }
+        .cookie-icon { font-size:2.2rem; flex-shrink:0; }
+        .cookie-text { flex:1; min-width:200px; }
+        .cookie-text h4 { font-size:1rem; font-weight:800; margin-bottom:.3rem; }
+        .cookie-text p { font-size:.82rem; opacity:.7; line-height:1.5; }
+        .cookie-text a { color:var(--gold); text-decoration:none; }
+        .cookie-btns { display:flex; gap:.75rem; flex-shrink:0; }
+        .btn-cookie-accept { background:var(--green); color:white; padding:.65rem 1.6rem; border-radius:10px; font-weight:800; border:none; cursor:pointer; font-size:.88rem; transition:all .25s; }
+        .btn-cookie-accept:hover { background:#00B856; transform:translateY(-2px); }
+        .btn-cookie-decline { background:transparent; color:rgba(255,255,255,.6); padding:.65rem 1.2rem; border-radius:10px; font-weight:700; border:1px solid rgba(255,255,255,.2); cursor:pointer; font-size:.88rem; transition:all .25s; }
+        .btn-cookie-decline:hover { border-color:rgba(255,255,255,.5); color:white; }
+
+        /* ════════════════
+           ABOUT / METAS SECTION
+        ════════════════ */
+        .about-section {
+            background:white; padding:6rem 2rem; overflow:hidden;
+        }
+        .about-inner { max-width:1300px; margin:0 auto; }
+        .about-grid {
+            display:grid; grid-template-columns:1fr 1fr; gap:4rem;
+            align-items:center; margin-bottom:4rem;
+        }
+        .about-text .tag { display:inline-block; background:rgba(0,40,104,.08); color:var(--navy); font-size:.76rem; font-weight:800; text-transform:uppercase; letter-spacing:2px; padding:5px 16px; border-radius:30px; margin-bottom:1rem; border:1px solid rgba(0,40,104,.15); }
+        .about-text h2 { font-size:2.6rem; font-weight:900; color:var(--dark-bg); margin-bottom:1rem; line-height:1.1; }
+        .about-text h2 em { font-style:normal; color:var(--red); }
+        .about-text p { color:var(--text-light); font-size:1rem; line-height:1.75; margin-bottom:1.2rem; }
+        .about-highlights {
+            display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:1.5rem;
+        }
+        .about-hl {
+            background:var(--cream); border-radius:16px; padding:1.4rem;
+            border:1px solid rgba(0,40,104,.06); transition:all .3s;
+        }
+        .about-hl:hover { transform:translateY(-4px); box-shadow:var(--shadow); }
+        .about-hl-icon { font-size:1.8rem; margin-bottom:.6rem; display:block; }
+        .about-hl h4 { font-size:.95rem; font-weight:800; color:var(--dark-bg); margin-bottom:.25rem; }
+        .about-hl p { font-size:.8rem; color:var(--text-light); line-height:1.5; }
+
+        .goals-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:2rem; }
+        .goal-card {
+            background:var(--cream); border-radius:20px; padding:2rem;
+            border:1.5px solid rgba(0,0,0,.04); transition:all .35s;
+            position:relative; overflow:hidden;
+        }
+        .goal-card::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; }
+        .goal-card:hover { transform:translateY(-8px); box-shadow:0 20px 50px rgba(0,40,104,.12); }
+        .goal-icon { font-size:2.5rem; margin-bottom:1rem; display:block; }
+        .goal-card h3 { font-size:1.2rem; font-weight:900; color:var(--dark-bg); margin-bottom:.5rem; }
+        .goal-card p { font-size:.88rem; color:var(--text-light); line-height:1.6; }
+
+        /* ════════════════
+           FOOTER (updated)
+        ════════════════ */
+        /* ════════════════
+           CONTACTO
+        ════════════════ */
+        .contact-section { background:linear-gradient(135deg,#F8FAFF 0%,#EEF2FF 50%,#F0F7F4 100%); padding:6rem 2rem; position:relative; overflow:hidden; }
+        .contact-section::before { content:''; position:absolute; top:-120px; right:-120px; width:400px; height:400px; border-radius:50%; background:radial-gradient(circle,rgba(0,40,104,.06),transparent 70%); pointer-events:none; }
+        .contact-section::after { content:''; position:absolute; bottom:-80px; left:-80px; width:300px; height:300px; border-radius:50%; background:radial-gradient(circle,rgba(0,146,70,.05),transparent 70%); pointer-events:none; }
+        .contact-inner { max-width:1100px; margin:0 auto; position:relative; z-index:1; }
+        .contact-grid { display:grid; grid-template-columns:1fr 1fr; gap:3rem; margin-top:3rem; }
+        .contact-card { background:white; border-radius:24px; padding:2.5rem; box-shadow:0 8px 32px rgba(0,40,104,.08); border:1px solid rgba(0,40,104,.06); transition:all .4s cubic-bezier(.165,.84,.44,1); position:relative; overflow:hidden; }
+        .contact-card:hover { transform:translateY(-6px); box-shadow:0 16px 48px rgba(0,40,104,.14); }
+        .contact-card::before { content:''; position:absolute; top:0; left:0; right:0; height:5px; border-radius:24px 24px 0 0; }
+        .contact-card.card-wa::before { background:linear-gradient(to right,#25D366,#128C7E); }
+        .contact-card.card-email::before { background:linear-gradient(to right,var(--navy),#1E50A2); }
+        .cc-icon { width:70px; height:70px; border-radius:20px; display:flex; align-items:center; justify-content:center; font-size:2rem; margin-bottom:1.5rem; }
+        .card-wa .cc-icon { background:rgba(37,211,102,.1); }
+        .card-email .cc-icon { background:rgba(0,40,104,.08); }
+        .contact-card h3 { font-size:1.4rem; font-weight:900; color:var(--text-main); margin-bottom:.5rem; }
+        .contact-card .cc-desc { font-size:.92rem; color:var(--text-light); line-height:1.7; margin-bottom:1.5rem; }
+        .cc-detail { display:flex; align-items:center; gap:12px; padding:.8rem 0; border-bottom:1px solid #f0f2f8; font-size:.9rem; color:var(--text-main); font-weight:600; }
+        .cc-detail:last-of-type { border-bottom:none; }
+        .cc-detail-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; }
+        .card-wa .cc-detail-icon { background:rgba(37,211,102,.1); }
+        .card-email .cc-detail-icon { background:rgba(0,40,104,.06); }
+        .cc-btn { display:inline-flex; align-items:center; gap:10px; padding:.9rem 2rem; border-radius:14px; font-weight:800; font-size:.95rem; text-decoration:none; color:white; margin-top:1.5rem; transition:all .3s; position:relative; overflow:hidden; }
+        .cc-btn::before { content:''; position:absolute; top:0; left:-80%; width:60%; height:100%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent); transform:skewX(-20deg); animation:btnShine 3s ease-in-out infinite; }
+        .card-wa .cc-btn { background:linear-gradient(135deg,#25D366,#128C7E); box-shadow:0 6px 20px rgba(37,211,102,.35); }
+        .card-wa .cc-btn:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(37,211,102,.45); }
+        .card-email .cc-btn { background:linear-gradient(135deg,var(--navy),#1E50A2); box-shadow:0 6px 20px rgba(0,40,104,.3); }
+        .card-email .cc-btn:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(0,40,104,.4); }
+        .contact-info-bar { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; margin-top:2.5rem; }
+        .cib-item { background:white; border-radius:16px; padding:1.3rem 1.5rem; display:flex; align-items:center; gap:14px; box-shadow:0 4px 16px rgba(0,40,104,.06); border:1px solid rgba(0,40,104,.05); }
+        .cib-icon { width:46px; height:46px; border-radius:14px; background:rgba(229,168,18,.1); display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex-shrink:0; }
+        .cib-item h4 { font-size:.8rem; font-weight:800; color:var(--text-main); margin-bottom:2px; }
+        .cib-item p { font-size:.78rem; color:var(--text-light); }
+
+        footer { background:var(--dark-bg); color:white; padding:5rem 2rem 1.5rem; overflow:hidden; }
+        footer::before { content:''; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at 15% 50%,rgba(0,146,70,.14) 0%,transparent 50%), radial-gradient(ellipse at 85% 30%,rgba(200,16,46,.1) 0%,transparent 50%); }
+        .footer-top { max-width:1300px; margin:0 auto 3rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:2rem; position:relative; z-index:1; padding-bottom:2.5rem; border-bottom:1px solid rgba(255,255,255,.08); }
+        .footer-top .logo { color:white; font-size:1.5rem; }
+        .footer-top .logo .logo-img {
+            height:110px; animation:logoGlow 3s ease-in-out infinite;
+            filter:drop-shadow(0 4px 20px rgba(255,255,255,.35)) drop-shadow(0 0 30px rgba(229,168,18,.2));
+        }
+        .footer-top .logo .brand-dm { color:#fff; font-size:1.8rem; }
+        .footer-top .logo .brand-academy { color:rgba(255,255,255,.6); letter-spacing:4px; }
+        .footer-top .logo .logo-brand::after { background:linear-gradient(to right, #009246 33%, rgba(255,255,255,.7) 33% 66%, #CE2B37 66%); height:3px; }
+        .footer-top .logo .logo-brand::before { background:linear-gradient(to right, #D91023 33%, rgba(255,255,255,.7) 33% 66%, #D91023 66%); height:3px; }
+        @keyframes logoGlow {
+            0%,100% { filter:drop-shadow(0 4px 20px rgba(255,255,255,.35)) drop-shadow(0 0 30px rgba(229,168,18,.2)); }
+            50% { filter:drop-shadow(0 6px 28px rgba(255,255,255,.5)) drop-shadow(0 0 40px rgba(229,168,18,.35)); }
+        }
+        .footer-social { display:flex; gap:.8rem; }
+        .footer-social a {
+            width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+            background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1);
+            color:white; font-size:1.1rem; text-decoration:none; transition:all .3s;
+        }
+        .footer-social a:hover { background:rgba(255,255,255,.15); transform:translateY(-3px); }
+        .footer-grid { max-width:1300px; margin:0 auto; display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr 1fr; gap:2.5rem; position:relative; z-index:1; }
+        .footer-brand p { opacity:.6; line-height:1.7; font-size:.88rem; margin-top:.5rem; }
+        footer h4 { margin-bottom:1rem; font-weight:700; font-size:.88rem; color:rgba(255,255,255,.9); text-transform:uppercase; letter-spacing:1px; }
+        footer ul { list-style:none; }
+        footer ul li { line-height:2.2; font-size:.85rem; }
+        footer ul a { color:rgba(255,255,255,.55); text-decoration:none; transition:all .25s; }
+        footer ul a:hover { color:white; padding-left:4px; }
+        .footer-contact p { opacity:.55; line-height:2.2; font-size:.85rem; }
+        .footer-bottom { text-align:center; margin-top:3rem; padding-top:2rem; border-top:1px solid rgba(255,255,255,.08); opacity:.4; font-size:.78rem; position:relative; z-index:1; }
+
+        /* ════════════════
+           RESPONSIVE
+        ════════════════ */
+        @media(max-width:1024px) {
+            .hero-slide { grid-template-columns:1fr; text-align:center; padding:5rem 2rem 6rem; gap:3rem; }
+            .hero-btns { justify-content:center; }
+            .hero-text h1 { font-size:3.2rem; }
+            .s2-features { justify-content:center; }
+            .s3-grid { grid-template-columns:1fr 1fr; max-width:500px; margin:0 auto; }
+            .s3-big-offer { flex-direction:column; text-align:center; }
+            .contact-grid { grid-template-columns:1fr; max-width:520px; margin:3rem auto 0; }
+            .contact-info-bar { grid-template-columns:1fr; max-width:520px; margin:2.5rem auto 0; }
+            .stats-bar { grid-template-columns:1fr 1fr; }
+            .about-grid { grid-template-columns:1fr; gap:2rem; }
+            .footer-grid { grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); }
+        }
+        @media(max-width:768px) {
+            .nav-links { display:none; }
+            .btn-inscribete.desktop-only,.btn-portal.desktop-only { display:none; }
+            .hamburger { display:flex; }
+            .logo-img { height:70px; }
+            .logo-brand .brand-dm { font-size:1.3rem; }
+            .logo-brand .brand-academy { font-size:.6rem; letter-spacing:2.5px; }
+            .hero-text h1 { font-size:2.6rem; }
+            .hero-text p { font-size:1rem; }
+            .hero-dots { bottom:16px; }
+            .s2-badge { display:none; }
+            .s3-grid { grid-template-columns:1fr; max-width:320px; }
+            .s3-big-num { font-size:2.5rem; }
+            .section-header h2 { font-size:2.1rem; }
+            .schedule-box { padding:2rem 1.2rem; }
+            .schedule-row { flex-direction:column; align-items:flex-start; gap:.4rem; padding:1rem; }
+            .s-time { min-width:auto; font-size:.9rem; }
+            .cards-preview { grid-template-columns:1fr; }
+            .testi-grid { grid-template-columns:1fr; }
+            .chat-box { width:calc(100vw - 3rem); right:-10px; }
+            .float-top { top:-12px; right:-12px; }
+            .float-bottom { bottom:-12px; left:-12px; }
+            .cookie-banner { width:calc(100% - 2rem); padding:1.2rem 1.4rem; flex-direction:column; gap:1rem; }
+            .cookie-btns { width:100%; }
+            .btn-cookie-accept,.btn-cookie-decline { flex:1; text-align:center; }
+            .about-text h2 { font-size:2rem; }
+            .about-highlights { grid-template-columns:1fr; }
+            .goals-grid { grid-template-columns:1fr; }
+            .footer-grid { grid-template-columns:1fr 1fr; gap:2rem; }
+            .footer-top { justify-content:center; text-align:center; }
+        }
+        @media(max-width:480px) {
+            nav { padding:0 1.2rem; }
+            .hero-slide { padding:4rem 1.2rem 5rem; }
+            .section-wrap { padding:0 1.2rem; }
+            .stats-bar { padding:2.5rem 1.2rem; }
+            .stat h3 { font-size:2.2rem; }
+            .testimonials-section { padding:4rem 1.2rem; }
+            .about-section { padding:4rem 1.2rem; }
+            .footer-grid { grid-template-columns:1fr; }
+            .s2-features { flex-direction:column; align-items:center; }
+        }
+    
+        /* Language Toggle */
+        .lang-switch{display:flex;align-items:center;gap:3px;margin-right:.5rem;}
+        .lang-btn{width:32px;height:24px;border-radius:6px;border:2px solid #e5e9f2;background:white;cursor:pointer;font-size:.7rem;font-weight:800;color:var(--txt-l);transition:all .25s;padding:0;display:flex;align-items:center;justify-content:center;}
+        .lang-btn:hover{border-color:var(--navy);color:var(--navy);}
+        .lang-btn.active{border-color:var(--navy);background:var(--navy);color:white;}
+    </style>
+</head>
+<body data-page="index">
+
+<!-- ── GLOBAL PARTICLE CANVAS ── -->
+<canvas id="globalCanvas"></canvas>
+
+<div class="flag-stripe"></div>
+
+<!-- ════════ HEADER ════════ -->
+<header id="mainHeader">
+    <nav>
+        <a href="index.html" class="logo"><img src="logo.png" alt="D&amp;M Academy" class="logo-img"><div class="logo-brand"><span class="brand-dm">D&amp;M</span><span class="brand-academy">Academy</span></div></a>
+        <ul class="nav-links">
+            <li><a href="#inicio">Inicio</a></li>
+
+            <!-- ACADEMIA dropdown -->
+            <li>
+                <a href="#nosotros">Academia <span class="arrow">▼</span></a>
+                <div class="nav-dropdown">
+                    <a href="#nosotros" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">🏫</span><div>Sobre Nosotros<span>Misión, visión y metas</span></div></a>
+                    <a href="#testimonios" class="dd-item"><span class="dd-icon" style="background:rgba(229,168,18,.1);">⭐</span><div>Testimonios<span>Lo que dicen las familias</span></div></a>
+                    <a href="index4.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">🏅</span><div>Certificaciones<span>Academia &amp; Italia</span></div></a>
+                    <a href="index4.html#promos" class="dd-item"><span class="dd-icon" style="background:rgba(229,168,18,.1);">🏷️</span><div>Promociones<span>Descuentos y ofertas</span></div></a>
+                    <div class="dd-divider"></div>
+                    <a href="index8.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">📗</span><div>Programa Primaria<span>Metodología, docentes y beneficios</span></div></a>
+                    <a href="index9.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">📘</span><div>Programa Secundaria<span>Metodología, docentes y beneficios</span></div></a>
+                    <div class="dd-divider"></div>
+                    <a href="#horarios" class="dd-item"><span class="dd-icon" style="background:rgba(200,16,46,.08);">📅</span><div>Horarios 2026<span>Agenda semanal completa</span></div></a>
+                </div>
+            </li>
+
+            <!-- CURSOS mega dropdown -->
+            <li>
+                <a href="index2.html">Cursos <span class="arrow">▼</span></a>
+                <div class="nav-dropdown mega">
+                    <span class="dd-header">📗 Primaria</span>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">➕</span><div>Matemática<span>Aritmética y geometría</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">🇬🇧</span><div>Inglés Básico<span>Metodología inmersiva</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">🇮🇹</span><div>Italiano Básico<span>Cultura italiana</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(123,63,190,.08);">📖</span><div>Comprensión Lectora<span>Lectura y análisis</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(229,168,18,.1);">🤖</span><div>Robótica<span>LEGO WeDo &amp; Arduino</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(229,168,18,.1);">🎨</span><div>Arte<span>Dibujo, pintura y más</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,119,182,.08);">💻</span><div>Informática<span>Ofimática y Scratch</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(139,105,20,.08);">🏛️</span><div>Historia Universal<span>Civilizaciones y más</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(107,33,168,.08);">✝️</span><div>Religión<span>Valores y fe</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(21,101,192,.08);">✍️</span><div>Caligrafía y Ortografía<span>Escritura y reglas</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(198,40,40,.08);">🎤</span><div>Oratoria<span>Expresión oral</span></div></a>
+                    <div class="dd-divider"></div>
+                    <span class="dd-header">📘 Secundaria</span>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(29,59,168,.08);">🔣</span><div>Álgebra<span>Ecuaciones y polinomios</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(124,58,237,.08);">📏</span><div>Trigonometría<span>Razones y funciones</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(180,83,9,.08);">📐</span><div>Geometría<span>Plana y del espacio</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(200,16,46,.08);">⚛️</span><div>Física<span>Mecánica y ondas</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(14,124,97,.08);">🧪</span><div>Química General<span>Estequiometría y lab</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">🇮🇹</span><div>Italiano A1–B2<span>Preparación CILS</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(27,94,32,.08);">🇬🇧</span><div>Inglés A1–B2<span>Certificaciones Cambridge</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(123,63,190,.08);">📚</span><div>Literatura<span>Universal y peruana</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(139,105,20,.08);">🏛️</span><div>Historia Universal<span>Contemporánea</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(220,38,38,.08);">✍️</span><div>Comprensión y Redacción<span>Razonamiento verbal</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(13,71,161,.08);">💻</span><div>Programación<span>HTML, CSS, JS &amp; Python</span></div></a>
+                </div>
+            </li>
+
+            <!-- BIBLIOTECA dropdown -->
+            <li>
+                <a href="index6.html">Biblioteca <span class="arrow">▼</span></a>
+                <div class="nav-dropdown">
+                    <a href="index6.html#primaria" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">📗</span><div>Primaria<span>Libros para 1° a 6° grado</span></div></a>
+                    <a href="index6.html#secundaria" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">📘</span><div>Secundaria<span>Textos de 1° a 5° año</span></div></a>
+                </div>
+            </li>
+
+            <!-- RECURSOS dropdown -->
+            <li>
+                <a href="javascript:void(0)">Recursos <span class="arrow">▼</span></a>
+                <div class="nav-dropdown">
+                    <a href="index3.html" class="dd-item"><span class="dd-icon" style="background:rgba(200,16,46,.08);">📋</span><div>Tareas<span>Panel de seguimiento</span></div></a>
+                    <div class="dd-divider"></div>
+                    <a href="#contacto" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">📞</span><div>Contacto<span>WhatsApp &amp; Email</span></div></a>
+                </div>
+            </li>
+        </ul>
+        <div class="lang-switch"><button class="lang-btn active" data-l="es" onclick="setLang('es')">ES</button><button class="lang-btn" data-l="en" onclick="setLang('en')">EN</button><button class="lang-btn" data-l="it" onclick="setLang('it')">IT</button></div>
+        <div class="nav-btns">
+            <a href="index7.html" class="btn-portal desktop-only">🔐 Portal</a>
+            <a href="index5.html" class="btn-inscribete desktop-only">
+                <span class="pulse-dot"></span> Inscríbete
+            </a>
+        </div>
+        <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+</header>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobileMenu">
+    <a href="#inicio"         onclick="closeMenu()">Inicio</a>
+    <a href="#nosotros"       onclick="closeMenu()">Academia</a>
+    <a href="index2.html"     onclick="closeMenu()">Cursos</a>
+    <a href="index6.html"     onclick="closeMenu()">📖 Biblioteca</a>
+    <a href="#horarios"       onclick="closeMenu()">Horarios</a>
+    <a href="#testimonios"    onclick="closeMenu()">Testimonios</a>
+    <a href="index3.html"     onclick="closeMenu()">📋 Tareas</a>
+    <a href="index4.html"     onclick="closeMenu()">🏅 Certificaciones</a>
+    <a href="index4.html#promos" onclick="closeMenu()">🏷️ Promociones</a>
+    <a href="index7.html" onclick="closeMenu()" style="color:#E5A812;">🔐 Portal D&amp;M</a>
+    <a href="index5.html" class="btn-main" style="background:linear-gradient(135deg,var(--red),#E84060);border-radius:50px;margin-top:1rem;">🚀 Inscríbete Ahora</a>
+</div>
+</div>
+
+<!-- ════════ HERO SLIDER ════════ -->
+<section class="hero" id="inicio">
+    <div class="hero-overlay" id="heroOverlay"></div>
+    <div class="hero-deco deco-1"></div>
+    <div class="hero-deco deco-2"></div>
+    <div class="hero-slider">
+
+        <!-- ═══ SLIDE 1: ORIGINAL — ADMISIÓN ═══ -->
+        <div class="hero-slide active" data-slide="0">
+            <div class="hero-text">
+                <div class="hero-eyebrow h-anim-1">🎓 Admisión 2026 Abierta</div>
+                <h1 class="h-anim-2">Formando<br>a los <em>Líderes</em><br>del Mañana</h1>
+                <p class="h-anim-3">Academia educativa de élite para Primaria, Secundaria y Preuniversitario Online. Metodología internacional, docentes certificados y seguimiento personalizado de cada alumno.</p>
+                <div class="hero-btns h-anim-4">
+                    <button onclick="toggleChat()" class="btn-main">🚀 Consultar Admisión</button>
+                    <a href="index2.html" class="btn-outline-w">📚 Ver Cursos</a>
+                </div>
+            </div>
+            <div class="hero-img-wrap h-anim-img">
+                <div class="float-card float-top">
+                    <span style="font-size:1.6rem;">🌍</span>
+                    <div>
+                        <div class="float-num">3</div>
+                        <div class="float-label">Niveles</div>
+                        <div class="flags-row">📗 📘 📕</div>
+                    </div>
+                </div>
+                <div class="hero-carousel" id="heroCarousel">
+                    <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=800&q=80" alt="Primaria" class="active">
+                    <img src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=800&q=80" alt="Secundaria">
+                    <img src="https://images.unsplash.com/photo-1588196749597-9ff075ee6b5b?auto=format&fit=crop&w=800&q=80" alt="Preuniversitario">
+                    <div class="carousel-label" id="carouselLabel">
+                        <h3 id="carouselTitle">📗 Primaria</h3>
+                        <p id="carouselDesc">Bases sólidas con metodología lúdica e internacional</p>
+                    </div>
+                    <div class="carousel-dots" id="carouselDots">
+                        <span class="active" onclick="goSlide(0)"></span>
+                        <span onclick="goSlide(1)"></span>
+                        <span onclick="goSlide(2)"></span>
+                    </div>
+                </div>
+                <div class="float-card float-bottom">
+                    <div class="float-num">2,487</div>
+                    <div class="float-label">Alumnos Activos</div>
+                    <div class="float-sub">📈 +12% este mes</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ SLIDE 2: MATRÍCULA — CALL TO ACTION ═══ -->
+        <div class="hero-slide" data-slide="1">
+            <div class="hero-text">
+                <div class="s2-urgency h-anim-1">🔥 ¡Plazas Limitadas — Matrícula 2026!</div>
+                <h1 class="h-anim-2">Tu Hijo Merece<br>la <em>Mejor</em><br>Educación</h1>
+                <p class="h-anim-3">No dejes pasar esta oportunidad. Clases con grupos reducidos de máximo 15 alumnos, docentes bilingües certificados y seguimiento personalizado semanal vía WhatsApp.</p>
+                <div class="hero-btns h-anim-4">
+                    <a href="index5.html" class="btn-main" style="background:linear-gradient(135deg,#FF4444,#CC0000);box-shadow:0 6px 24px rgba(255,68,68,.4);font-size:1.05rem;padding:.9rem 2.2rem;">🚀 ¡Inscríbete Ahora — Cupos Limitados!</a>
+                </div>
+                <div class="s2-features h-anim-4">
+                    <div class="s2-feat">✅ Grupos reducidos</div>
+                    <div class="s2-feat">🏅 Docentes certificados</div>
+                    <div class="s2-feat">📱 Seguimiento WhatsApp</div>
+                    <div class="s2-feat">🌍 Metodología internacional</div>
+                </div>
+            </div>
+            <div class="hero-s2-visual h-anim-img">
+                <img src="https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?auto=format&fit=crop&w=800&q=80" alt="Estudiantes felices" class="s2-img">
+                <div class="s2-badge s2-badge-1">
+                    <strong>98%</strong>
+                    <span>Satisfacción de padres</span>
+                </div>
+                <div class="s2-badge s2-badge-2">
+                    <strong>+500</strong>
+                    <span>Nuevos alumnos este año</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ SLIDE 3: CERTIFICADOS Y DESCUENTOS ═══ -->
+        <div class="hero-slide" data-slide="2">
+            <div class="hero-text">
+                <div class="hero-eyebrow h-anim-1">🏅 Certificaciones &amp; Promociones 2026</div>
+                <h1 class="h-anim-2">Certificados<br><em>Oficiales</em> +<br>Descuentos</h1>
+                <p class="h-anim-3">Obtén certificaciones reconocidas en idiomas, tecnología y ciencias. Además, aprovecha nuestras promociones exclusivas de temporada para nuevos y antiguos alumnos.</p>
+                <div class="hero-btns h-anim-4">
+                    <a href="index4.html" class="btn-main" style="background:linear-gradient(135deg,var(--green),#00B856);box-shadow:0 6px 24px rgba(0,146,70,.35);">🏅 Ver Certificaciones</a>
+                    <a href="index4.html#promos" class="btn-outline-w">🏷️ Ver Promociones</a>
+                </div>
+            </div>
+            <div class="h-anim-img">
+                <div class="s3-grid">
+                    <div class="s3-card">
+                        <span class="s3-card-icon">🇮🇹</span>
+                        <h3>Certificación CILS</h3>
+                        <p>Italiano oficial reconocido por universidades italianas y europeas</p>
+                    </div>
+                    <div class="s3-card">
+                        <span class="s3-card-icon">🇬🇧</span>
+                        <h3>Cambridge PET/FCE</h3>
+                        <p>Preparación completa para exámenes Cambridge de nivel A2 a B2</p>
+                    </div>
+                    <div class="s3-card s3-discount">
+                        <span class="s3-ribbon">OFERTA</span>
+                        <span class="s3-card-icon">👨‍👩‍👧‍👦</span>
+                        <h3>Descuento Familiar</h3>
+                        <p>15% OFF al inscribir 2 o más hermanos en cualquier programa</p>
+                    </div>
+                    <div class="s3-card s3-discount">
+                        <span class="s3-ribbon">NUEVO</span>
+                        <span class="s3-card-icon">🎓</span>
+                        <h3>Beca por Excelencia</h3>
+                        <p>50% de beca para alumnos con promedio 18+ del ciclo anterior</p>
+                    </div>
+                    <div class="s3-big-offer">
+                        <div>
+                            <div class="s3-big-num">30%</div>
+                        </div>
+                        <div class="s3-big-text">
+                            <h3>Matrícula Anticipada 2026</h3>
+                            <p>Inscríbete antes del 15 de marzo y obtén 30% OFF en la matrícula</p>
+                            <div class="s3-timer" id="promoTimer">
+                                <span><span id="tmDays">--</span><small>Días</small></span>
+                                <span><span id="tmHrs">--</span><small>Horas</small></span>
+                                <span><span id="tmMin">--</span><small>Min</small></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- DOTS + PROGRESS -->
+    <div class="hero-dots" id="heroDots">
+        <span class="hero-dot active" onclick="goHeroSlide(0)"></span>
+        <span class="hero-dot" onclick="goHeroSlide(1)"></span>
+        <span class="hero-dot" onclick="goHeroSlide(2)"></span>
+    </div>
+    <div class="hero-progress" id="heroProgress">
+        <div class="hero-prog-seg active" onclick="goHeroSlide(0)"><div class="hero-prog-fill" id="progFill0"></div></div>
+        <div class="hero-prog-seg" onclick="goHeroSlide(1)"><div class="hero-prog-fill" id="progFill1"></div></div>
+        <div class="hero-prog-seg" onclick="goHeroSlide(2)"><div class="hero-prog-fill" id="progFill2"></div></div>
+    </div>
+</section>
+
+<!-- ════════ STATS ════════ -->
+<section class="stats-bar">
+    <div class="stat reveal"><h3 data-target="2500">0</h3><p>Alumnos Graduados</p></div>
+    <div class="stat reveal" style="transition-delay:.1s"><h3 data-target="15">0</h3><p>Años de Experiencia</p></div>
+    <div class="stat reveal" style="transition-delay:.2s"><h3 data-target="20">0</h3><p>Materias</p></div>
+    <div class="stat reveal" style="transition-delay:.3s"><h3 data-target="98">0</h3><p>% Satisfacción</p></div>
+</section>
+
+<!-- ════════ ÁREAS DE ENSEÑANZA ════════ -->
+<div class="section-wrap" id="cursos">
+    <div class="section-header reveal">
+        <span class="tag">📖 Oferta Académica</span>
+        <h2 data-i18n="h_cursos_title">Áreas de <em>Enseñanza</em></h2>
+        <p>Programas para Primaria y Secundaria con seguimiento individualizado</p>
+        <a href="index2.html" class="link-all">Ver todos los cursos con estadísticas en vivo →</a>
+    </div>
+    <div class="cards-preview">
+        <div class="preview-card reveal" style="transition-delay:.05s">
+            <div class="pc-top" style="background:linear-gradient(to right,var(--navy),#1A3D9A);"></div>
+            <div class="pc-body">
+                <span class="pc-icon">🔢</span>
+                <h3>Matemáticas &amp; Ciencias</h3>
+                <p>Álgebra, trigonometría, geometría y física. Bases sólidas para los mejores resultados académicos.</p>
+                <span class="pc-level" style="background:rgba(0,40,104,.1);color:var(--navy);">Primaria · Secundaria</span>
+            </div>
+        </div>
+        <div class="preview-card reveal" style="transition-delay:.1s">
+            <div class="pc-top" style="background:linear-gradient(to right,var(--green),#00B856);"></div>
+            <div class="pc-body">
+                <span class="pc-icon">🌐</span>
+                <h3>Idiomas</h3>
+                <p>Inglés con metodología comunicativa. Preparación para certificaciones internacionales.</p>
+                <span class="pc-level" style="background:rgba(0,146,70,.1);color:var(--green);">Primaria · Secundaria</span>
+            </div>
+        </div>
+        <div class="preview-card reveal" style="transition-delay:.15s">
+            <div class="pc-top" style="background:linear-gradient(to right,var(--red),#E84060);"></div>
+            <div class="pc-body">
+                <span class="pc-icon">📖</span>
+                <h3>Humanidades</h3>
+                <p>Literatura, historia, redacción y comprensión lectora. Pensamiento crítico y expresión oral.</p>
+                <span class="pc-level" style="background:rgba(200,16,46,.1);color:var(--red);">Primaria · Secundaria</span>
+            </div>
+        </div>
+        <div class="preview-card reveal" style="transition-delay:.2s">
+            <div class="pc-top" style="background:linear-gradient(to right,var(--gold),#F4C040);"></div>
+            <div class="pc-body">
+                <span class="pc-icon">🤖</span>
+                <h3>Tecnología &amp; Arte</h3>
+                <p>Robótica, informática y arte. Creatividad e innovación tecnológica para el futuro.</p>
+                <span class="pc-level" style="background:rgba(229,168,18,.1);color:#9A6A00;">Primaria · Secundaria</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- LEVEL CTAs -->
+    <div class="level-ctas reveal" style="display:flex;gap:1.5rem;justify-content:center;margin-top:3rem;flex-wrap:wrap;">
+        <a href="index8.html" class="level-cta-btn" style="background:linear-gradient(135deg,var(--green),#00B856);box-shadow:0 8px 28px rgba(0,146,70,.35);">
+            <span style="font-size:2rem;">📗</span>
+            <div>
+                <strong>Programa Primaria</strong>
+                <span style="font-size:.78rem;opacity:.85;">Metodología, docentes, beneficios y más</span>
+            </div>
+            <span style="font-size:1.2rem;">→</span>
+        </a>
+        <a href="index9.html" class="level-cta-btn" style="background:linear-gradient(135deg,var(--navy),#1E50A2);box-shadow:0 8px 28px rgba(0,40,104,.35);">
+            <span style="font-size:2rem;">📘</span>
+            <div>
+                <strong>Programa Secundaria</strong>
+                <span style="font-size:.78rem;opacity:.85;">Metodología, docentes, beneficios y más</span>
+            </div>
+            <span style="font-size:1.2rem;">→</span>
+        </a>
+    </div>
+
+    <!-- HORARIOS -->
+    <div class="schedule-box reveal" id="horarios">
+        <h2>📅 Agenda Semanal 2026</h2>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="filterSchedule('lunes',this)">Lun / Mié</button>
+            <button class="tab-btn" onclick="filterSchedule('martes',this)">Mar / Jue</button>
+            <button class="tab-btn" onclick="filterSchedule('viernes',this)">Viernes</button>
+            <button class="tab-btn" onclick="filterSchedule('sabado',this)">Sábados</button>
+        </div>
+        <div id="schedule-container">
+            <!-- LUNES / MIÉRCOLES -->
+            <div class="schedule-row" data-day="lunes"><span class="s-time">15:00 – 16:30</span><span class="s-class">📗 Matemática (Primaria)</span><span class="s-instructor">📐 Prof. Carlos Mendoza</span></div>
+            <div class="schedule-row" data-day="lunes"><span class="s-time">15:00 – 16:30</span><span class="s-class">📗 Italiano Básico (Primaria)</span><span class="s-instructor">🇮🇹 Prof. Marco Bianchi</span></div>
+            <div class="schedule-row" data-day="lunes"><span class="s-time">16:30 – 18:00</span><span class="s-class">📗 Inglés Básico (Primaria)</span><span class="s-instructor">🇬🇧 Lic. Alessandra R.</span></div>
+            <div class="schedule-row" data-day="lunes"><span class="s-time">16:30 – 18:00</span><span class="s-class">📗 Robótica (Primaria, 8–12 años)</span><span class="s-instructor">🤖 Ing. Carlos M.</span></div>
+            <div class="schedule-row" data-day="lunes"><span class="s-time">18:00 – 19:30</span><span class="s-class">📘 Álgebra (Secundaria)</span><span class="s-instructor">🔣 Prof. Jorge P.</span></div>
+            <div class="schedule-row" data-day="lunes"><span class="s-time">18:00 – 19:30</span><span class="s-class">📘 Geometría (Secundaria)</span><span class="s-instructor">📐 Prof. Ricardo V.</span></div>
+            <div class="schedule-row" data-day="lunes"><span class="s-time">19:30 – 21:00</span><span class="s-class">📘 Física (Secundaria)</span><span class="s-instructor">⚛️ Ing. Roberto S.</span></div>
+            <div class="schedule-row" data-day="lunes"><span class="s-time">19:30 – 21:00</span><span class="s-class">📘 Italiano A1–B2 (Secundaria)</span><span class="s-instructor">🇮🇹 Prof. Marco Bianchi</span></div>
+
+            <!-- MARTES / JUEVES -->
+            <div class="schedule-row" data-day="martes" style="display:none"><span class="s-time">15:00 – 16:30</span><span class="s-class">📗 Comprensión Lectora (Primaria)</span><span class="s-instructor">📖 Prof. Sandra H.</span></div>
+            <div class="schedule-row" data-day="martes" style="display:none"><span class="s-time">15:00 – 16:30</span><span class="s-class">📗 Religión (Primaria)</span><span class="s-instructor">✝️ Prof. Carmen V.</span></div>
+            <div class="schedule-row" data-day="martes" style="display:none"><span class="s-time">16:30 – 18:00</span><span class="s-class">📗 Informática (Primaria)</span><span class="s-instructor">💻 Ing. Diego Salazar</span></div>
+            <div class="schedule-row" data-day="martes" style="display:none"><span class="s-time">16:30 – 18:00</span><span class="s-class">📗 Historia Universal (Primaria)</span><span class="s-instructor">🏛️ Prof. Luis Fernández</span></div>
+            <div class="schedule-row" data-day="martes" style="display:none"><span class="s-time">18:00 – 19:30</span><span class="s-class">📘 Trigonometría (Secundaria)</span><span class="s-instructor">📏 Prof. Marco Arias</span></div>
+            <div class="schedule-row" data-day="martes" style="display:none"><span class="s-time">18:00 – 19:30</span><span class="s-class">📘 Química General (Secundaria)</span><span class="s-instructor">🧪 Prof. Daniela Ramos</span></div>
+            <div class="schedule-row" data-day="martes" style="display:none"><span class="s-time">19:30 – 21:00</span><span class="s-class">📘 Literatura (Secundaria)</span><span class="s-instructor">📚 Lic. Ana González</span></div>
+            <div class="schedule-row" data-day="martes" style="display:none"><span class="s-time">19:30 – 21:00</span><span class="s-class">📘 Inglés A1–B2 (Secundaria)</span><span class="s-instructor">🇬🇧 Prof. James Wilson</span></div>
+
+            <!-- VIERNES -->
+            <div class="schedule-row" data-day="viernes" style="display:none"><span class="s-time">15:00 – 16:30</span><span class="s-class">📗 Arte &amp; Creatividad (Primaria)</span><span class="s-instructor">🎨 Lic. Valentina T.</span></div>
+            <div class="schedule-row" data-day="viernes" style="display:none"><span class="s-time">16:30 – 18:00</span><span class="s-class">📗 Matemática Refuerzo (Primaria)</span><span class="s-instructor">📐 Prof. Carlos Mendoza</span></div>
+            <div class="schedule-row" data-day="viernes" style="display:none"><span class="s-time">18:00 – 19:30</span><span class="s-class">📘 Comprensión y Redacción (Secundaria)</span><span class="s-instructor">✍️ Prof. Carmen Vega</span></div>
+            <div class="schedule-row" data-day="viernes" style="display:none"><span class="s-time">18:00 – 19:30</span><span class="s-class">📘 Historia Universal (Secundaria)</span><span class="s-instructor">🏛️ Prof. Luis Fernández</span></div>
+            <div class="schedule-row" data-day="viernes" style="display:none"><span class="s-time">19:30 – 21:00</span><span class="s-class">📘 Programación Web &amp; Python (Secundaria)</span><span class="s-instructor">💻 Ing. Diego Salazar</span></div>
+
+            <!-- SÁBADOS -->
+            <div class="schedule-row" data-day="sabado" style="display:none"><span class="s-time">09:00 – 10:30</span><span class="s-class">📗 Inglés Básico Refuerzo (Primaria)</span><span class="s-instructor">🇬🇧 Lic. Alessandra R.</span></div>
+            <div class="schedule-row" data-day="sabado" style="display:none"><span class="s-time">09:00 – 10:30</span><span class="s-class">📗 Comprensión Lectora Taller (Primaria)</span><span class="s-instructor">📖 Prof. Sandra H.</span></div>
+            <div class="schedule-row" data-day="sabado" style="display:none"><span class="s-time">10:30 – 12:00</span><span class="s-class">📗 Robótica Taller (Primaria, 6–12 años)</span><span class="s-instructor">🤖 Ing. Carlos M.</span></div>
+            <div class="schedule-row" data-day="sabado" style="display:none"><span class="s-time">12:00 – 14:00</span><span class="s-class">📘 Álgebra &amp; Trigonometría Intensivo (Secundaria)</span><span class="s-instructor">🔣 Prof. Jorge P. / Prof. Marco A.</span></div>
+            <div class="schedule-row" data-day="sabado" style="display:none"><span class="s-time">14:30 – 16:30</span><span class="s-class">📘 Física &amp; Química Lab (Secundaria)</span><span class="s-instructor">⚛️ Ing. Roberto S. / Prof. Daniela R.</span></div>
+            <div class="schedule-row" data-day="sabado" style="display:none"><span class="s-time">14:30 – 16:30</span><span class="s-class">📘 Programación Taller (Secundaria)</span><span class="s-instructor">💻 Ing. Diego Salazar</span></div>
+            <div class="schedule-row" data-day="sabado" style="display:none"><span class="s-time">16:30 – 18:00</span><span class="s-class">📘 Italiano A1–B2 Conversación (Secundaria)</span><span class="s-instructor">🇮🇹 Prof. Marco Bianchi</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- ════════ TESTIMONIOS ════════ -->
+<section class="testimonials-section" id="testimonios">
+    <div class="testi-inner">
+        <div class="section-header reveal" style="max-width:700px;margin-left:auto;margin-right:auto;margin-bottom:3.5rem;">
+            <span class="tag">⭐ Familias que Confían en Nosotros</span>
+            <h2>Lo que dicen los <em>Padres</em></h2>
+            <p>Más de 2,500 familias nos respaldan. Aquí sus experiencias reales.</p>
+        </div>
+        <div class="testi-grid">
+
+            <div class="testi-card reveal" style="transition-delay:.00s">
+                <span class="testi-flag">🇵🇪</span>
+                <div class="testi-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+                <p class="testi-text">Mi hija entró sin ninguna base en matemáticas y en solo tres meses subió de 9 a 17. Los profesores tienen una paciencia y didáctica increíbles. D&amp;M Academy cambió su relación con el colegio por completo.</p>
+                <div class="testi-author">
+                    <div class="testi-avatar" style="background:linear-gradient(135deg,var(--red),#E84060);">MG</div>
+                    <div><div class="testi-name">María García Quispe</div><div class="testi-role">Madre de Luciana, 3.er año Secundaria · Lima</div></div>
+                </div>
+            </div>
+
+            <div class="testi-card reveal" style="transition-delay:.1s">
+                <span class="testi-flag">🇮🇹</span>
+                <div class="testi-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+                <p class="testi-text">Inscribí a mis dos hijos en robótica e inglés. El ambiente es muy estimulante y el método me recuerda a las mejores academias europeas. Mi hijo mayor ya ganó un concurso regional de programación.</p>
+                <div class="testi-author">
+                    <div class="testi-avatar" style="background:linear-gradient(135deg,var(--green),#00B856);">AL</div>
+                    <div><div class="testi-name">Alessandro Lombardi</div><div class="testi-role">Padre de Mateo &amp; Sofía, Primaria · San Miguel</div></div>
+                </div>
+            </div>
+
+            <div class="testi-card reveal" style="transition-delay:.2s">
+                <span class="testi-flag">🇺🇸</span>
+                <div class="testi-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+                <p class="testi-text">We moved from the States and were worried about our daughter's adjustment. D&amp;M Academy was a lifesaver — bilingual support, outstanding teachers, and warmth that made her feel at home instantly.</p>
+                <div class="testi-author">
+                    <div class="testi-avatar" style="background:linear-gradient(135deg,var(--navy),#1A3D9A);">JW</div>
+                    <div><div class="testi-name">Jennifer Williams</div><div class="testi-role">Mother of Emma, 5th Grade · Miraflores</div></div>
+                </div>
+            </div>
+
+            <div class="testi-card reveal" style="transition-delay:.05s">
+                <span class="testi-flag">🇵🇪</span>
+                <div class="testi-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+                <p class="testi-text">Lo que más valoro es el seguimiento individual. Cada semana recibo un reporte del progreso de mi hijo. Se nota que los profesores realmente conocen a cada alumno. La comunicación con la academia es excepcional.</p>
+                <div class="testi-author">
+                    <div class="testi-avatar" style="background:linear-gradient(135deg,var(--gold),#F4C040);color:#4A3000;">RC</div>
+                    <div><div class="testi-name">Roberto Castillo Torres</div><div class="testi-role">Padre de Diego, 2.o año Secundaria · Pueblo Libre</div></div>
+                </div>
+            </div>
+
+            <div class="testi-card reveal" style="transition-delay:.15s">
+                <span class="testi-flag">🇮🇹</span>
+                <div class="testi-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+                <p class="testi-text">La materia de Literatura transformó a mi hija. Antes odiaba leer y ahora escribe cuentos por su propia iniciativa. La profesora Ana tiene un don especial para conectar con los adolescentes. Mil gracias D&amp;M.</p>
+                <div class="testi-author">
+                    <div class="testi-avatar" style="background:linear-gradient(135deg,#7B3FBE,#A855F7);">FR</div>
+                    <div><div class="testi-name">Francesca Ricci</div><div class="testi-role">Madre de Isabella, 4.o año Secundaria · Magdalena</div></div>
+                </div>
+            </div>
+
+            <div class="testi-card reveal" style="transition-delay:.25s">
+                <span class="testi-flag">🇵🇪</span>
+                <div class="testi-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+                <p class="testi-text">Mi sobrino tiene dificultades de aprendizaje y temía que no pudiera seguir el ritmo. Me sorprendió la inclusión y paciencia del equipo docente. Hoy es uno de los más participativos del aula de robótica.</p>
+                <div class="testi-author">
+                    <div class="testi-avatar" style="background:linear-gradient(135deg,var(--red),var(--navy));">CM</div>
+                    <div><div class="testi-name">Carmen Medina Flores</div><div class="testi-role">Tía de Sebastián, 6.o Primaria · San Isidro</div></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ════════ SOBRE NOSOTROS / METAS ════════ -->
+<section class="about-section" id="nosotros">
+    <div class="about-inner">
+        <div class="about-grid">
+            <div class="about-text reveal-left">
+                <span class="tag">🏫 Sobre D&amp;M Academy</span>
+                <h2>Formamos líderes con <em>valores</em> y <em>excelencia</em></h2>
+                <p>D&amp;M Academy nace en 2011 con la misión de transformar la educación en el Perú, integrando lo mejor de las metodologías pedagógicas de Perú, Italia y Estados Unidos. Somos más que una academia: somos una comunidad educativa comprometida con el desarrollo integral de cada alumno.</p>
+                <p>Nuestra visión es ser la institución educativa líder en formación académica de élite, reconocida por la calidad de nuestros docentes, el seguimiento personalizado y los resultados excepcionales de nuestros alumnos.</p>
+                <div class="about-highlights">
+                    <div class="about-hl">
+                        <span class="about-hl-icon">🎯</span>
+                        <h4>Misión</h4>
+                        <p>Brindar educación de calidad con metodología internacional y atención personalizada.</p>
+                    </div>
+                    <div class="about-hl">
+                        <span class="about-hl-icon">🔭</span>
+                        <h4>Visión</h4>
+                        <p>Ser la academia referente en formación de élite para Primaria, Secundaria y Preuniversitario.</p>
+                    </div>
+                    <div class="about-hl">
+                        <span class="about-hl-icon">🇵🇪</span>
+                        <h4>Identidad Peruana</h4>
+                        <p>Orgullosos de nuestras raíces, con perspectiva global e innovadora.</p>
+                    </div>
+                    <div class="about-hl">
+                        <span class="about-hl-icon">🇮🇹</span>
+                        <h4>Alianza Italiana</h4>
+                        <p>Próxima certificación internacional con instituciones educativas de Italia.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="reveal-right" style="display:flex;flex-direction:column;gap:1.5rem;">
+                <div style="background:var(--hero-grad);border-radius:24px;padding:2.5rem;color:white;position:relative;overflow:hidden;">
+                    <div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 20% 80%,rgba(0,146,70,.25) 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(200,16,46,.2) 0%,transparent 50%);"></div>
+                    <div style="position:relative;z-index:1;">
+                        <div style="font-size:3.5rem;font-weight:900;line-height:1;margin-bottom:.3rem;color:var(--gold);">15+</div>
+                        <div style="font-size:.85rem;opacity:.7;text-transform:uppercase;letter-spacing:1px;margin-bottom:1.5rem;">Años de Experiencia</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;">
+                            <div><div style="font-size:2rem;font-weight:900;">2,500+</div><div style="font-size:.75rem;opacity:.6;">Alumnos Graduados</div></div>
+                            <div><div style="font-size:2rem;font-weight:900;">20</div><div style="font-size:.75rem;opacity:.6;">Materias Activas</div></div>
+                            <div><div style="font-size:2rem;font-weight:900;">98%</div><div style="font-size:.75rem;opacity:.6;">Satisfacción</div></div>
+                            <div><div style="font-size:2rem;font-weight:900;">3</div><div style="font-size:.75rem;opacity:.6;">Niveles Educativos</div></div>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex;gap:.8rem;">
+                    <div style="flex:1;background:rgba(200,16,46,.06);border-radius:16px;padding:1.2rem;text-align:center;border:1px solid rgba(200,16,46,.1);">
+                        <div style="font-size:1.6rem;">🇵🇪</div>
+                        <div style="font-size:.72rem;font-weight:700;color:var(--red);margin-top:.3rem;">Perú</div>
+                    </div>
+                    <div style="flex:1;background:rgba(0,146,70,.06);border-radius:16px;padding:1.2rem;text-align:center;border:1px solid rgba(0,146,70,.1);">
+                        <div style="font-size:1.6rem;">🇮🇹</div>
+                        <div style="font-size:.72rem;font-weight:700;color:var(--green);margin-top:.3rem;">Italia</div>
+                    </div>
+                    <div style="flex:1;background:rgba(0,40,104,.06);border-radius:16px;padding:1.2rem;text-align:center;border:1px solid rgba(0,40,104,.1);">
+                        <div style="font-size:1.6rem;">🇺🇸</div>
+                        <div style="font-size:.72rem;font-weight:700;color:var(--navy);margin-top:.3rem;">EE.UU.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- METAS -->
+        <div class="section-header reveal" style="margin-top:2rem;">
+            <span class="tag">🚀 Nuestras Metas 2026</span>
+            <h2>Hacia dónde <em>vamos</em></h2>
+            <p>Objetivos concretos que nos impulsan a seguir innovando cada día</p>
+        </div>
+        <div class="goals-grid">
+            <div class="goal-card reveal" style="transition-delay:.05s">
+                <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(to right,var(--red),#E84060);border-radius:20px 20px 0 0;"></div>
+                <span class="goal-icon">🌍</span>
+                <h3>Certificación Internacional</h3>
+                <p>Consolidar en 2026 acuerdos de cooperación institucional con entidades educativas italianas de primer nivel. Nuestro propósito es enriquecer la trayectoria formativa de nuestros alumnos mediante programas que culminen en certificaciones de aval europeo, garantizando así los más altos estándares de calidad y abriendo puertas hacia nuevas oportunidades profesionales.</p>
+            </div>
+            <div class="goal-card reveal" style="transition-delay:.1s">
+                <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(to right,var(--navy),#1A3D9A);border-radius:20px 20px 0 0;"></div>
+                <span class="goal-icon">💻</span>
+                <h3>Expansión Online</h3>
+                <p>Afianzar nuestro programa preuniversitario 100% online como un referente de excelencia educativa, y expandir nuestra oferta mediante el lanzamiento de un sistema integral de cursos de reforzamiento virtual. Esta iniciativa abarcará todas las materias de nuestro catálogo actual, con el propósito de brindar un acompañamiento continuo e innovador que potencie las habilidades de nuestros estudiantes y asegure su éxito en el ingreso a la educación superior.</p>
+            </div>
+            <div class="goal-card reveal" style="transition-delay:.15s">
+                <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(to right,var(--green),#00B856);border-radius:20px 20px 0 0;"></div>
+                <span class="goal-icon">🏆</span>
+                <h3>5,000 Alumnos</h3>
+                <p>Consolidar una comunidad de 5,000 estudiantes activos con presencia estratégica en Perú, Italia y Estados Unidos. Nuestra visión es la expansión global, con el firme propósito de democratizar la educación y garantizar que toda persona con el deseo de aprender y superarse tenga acceso a oportunidades de desarrollo.</p>
+            </div>
+            <div class="goal-card reveal" style="transition-delay:.2s">
+                <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(to right,var(--gold),#F4C040);border-radius:20px 20px 0 0;"></div>
+                <span class="goal-icon">🔬</span>
+                <h3>Laboratorios STEM</h3>
+                <p>Consolidar nuestra infraestructura académica mediante la inauguración de centros de experimentación equipados con tecnología de punta en las disciplinas de ciencias, robótica e impresión 3D. Estos espacios especializados están diseñados para garantizar que nuestros estudiantes vivan experiencias de laboratorio inmersivas y de la más alta calidad, dotándolos de las competencias técnicas y científicas necesarias para destacar en su futura vida universitaria y profesional.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ════════ CONTACTO ════════ -->
+<section class="contact-section" id="contacto">
+    <div class="contact-inner">
+        <div class="section-header reveal" style="max-width:700px;margin-left:auto;margin-right:auto;">
+            <span class="tag">📞 Contáctanos</span>
+            <h2>¿Tienes <em>Preguntas</em>?</h2>
+            <p>Estamos aquí para ayudarte. Escríbenos por WhatsApp para respuesta inmediata o envíanos un email con tus consultas detalladas.</p>
+        </div>
+
+        <div class="contact-grid">
+            <!-- WHATSAPP -->
+            <div class="contact-card card-wa reveal">
+                <div class="cc-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                </div>
+                <h3>WhatsApp</h3>
+                <p class="cc-desc">Respuesta rápida en menos de 5 minutos durante horario de atención. Consulta sobre matrículas, horarios y más.</p>
+                <div class="cc-detail">
+                    <span class="cc-detail-icon">🇵🇪</span>
+                    <div><strong>+51 987 654 321</strong><br><span style="font-size:.78rem;color:var(--text-light);font-weight:400;">Perú — Línea principal</span></div>
+                </div>
+                <div class="cc-detail">
+                    <span class="cc-detail-icon">🇮🇹</span>
+                    <div><strong>+39 345 678 9012</strong><br><span style="font-size:.78rem;color:var(--text-light);font-weight:400;">Italia — Sede internacional</span></div>
+                </div>
+                <div class="cc-detail">
+                    <span class="cc-detail-icon">⏰</span>
+                    <div><strong>Lun – Sáb, 9:00 am – 9:00 pm</strong><br><span style="font-size:.78rem;color:var(--text-light);font-weight:400;">Respuesta inmediata</span></div>
+                </div>
+                <div class="cc-detail">
+                    <span class="cc-detail-icon">💬</span>
+                    <div><strong>Domingos 10:00 am – 2:00 pm</strong><br><span style="font-size:.78rem;color:var(--text-light);font-weight:400;">Solo consultas urgentes</span></div>
+                </div>
+                <div style="display:flex;gap:.8rem;flex-wrap:wrap;">
+                    <a href="https://wa.me/51987654321?text=Hola%2C%20quiero%20información%20sobre%20D%26M%20Academy" target="_blank" rel="noopener" class="cc-btn" style="flex:1;min-width:180px;justify-content:center;">
+                        🇵🇪 WhatsApp Perú
+                    </a>
+                    <a href="https://wa.me/393456789012?text=Ciao%2C%20vorrei%20informazioni%20su%20D%26M%20Academy" target="_blank" rel="noopener" class="cc-btn" style="flex:1;min-width:180px;justify-content:center;background:linear-gradient(135deg,#009246,#00B856);box-shadow:0 6px 20px rgba(0,146,70,.3);">
+                        🇮🇹 WhatsApp Italia
+                    </a>
+                </div>
+            </div>
+
+            <!-- EMAIL -->
+            <div class="contact-card card-email reveal" style="transition-delay:.15s">
+                <div class="cc-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="#002868"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                </div>
+                <h3>Correo Electrónico</h3>
+                <p class="cc-desc">Para consultas detalladas, solicitud de becas, documentación oficial o alianzas institucionales.</p>
+                <div class="cc-detail">
+                    <span class="cc-detail-icon">🇵🇪</span>
+                    <div><strong>info@dmacademy.edu.pe</strong><br><span style="font-size:.78rem;color:var(--text-light);font-weight:400;">Perú — Consultas generales</span></div>
+                </div>
+                <div class="cc-detail">
+                    <span class="cc-detail-icon">🇵🇪</span>
+                    <div><strong>matriculas@dmacademy.edu.pe</strong><br><span style="font-size:.78rem;color:var(--text-light);font-weight:400;">Perú — Inscripciones y becas</span></div>
+                </div>
+                <div class="cc-detail">
+                    <span class="cc-detail-icon">🇮🇹</span>
+                    <div><strong>italia@dmacademy.edu.pe</strong><br><span style="font-size:.78rem;color:var(--text-light);font-weight:400;">Italia — Certificaciones y CILS</span></div>
+                </div>
+                <div class="cc-detail">
+                    <span class="cc-detail-icon">📋</span>
+                    <div><strong>Respuesta en 24 horas hábiles</strong><br><span style="font-size:.78rem;color:var(--text-light);font-weight:400;">Días hábiles Lun – Vie</span></div>
+                </div>
+                <div style="display:flex;gap:.8rem;flex-wrap:wrap;">
+                    <a href="mailto:info@dmacademy.edu.pe?subject=Consulta%20D%26M%20Academy" class="cc-btn" style="flex:1;min-width:180px;justify-content:center;">
+                        🇵🇪 Email Perú
+                    </a>
+                    <a href="mailto:italia@dmacademy.edu.pe?subject=Consulta%20Certificazioni%20Italiane" class="cc-btn" style="flex:1;min-width:180px;justify-content:center;background:linear-gradient(135deg,#009246,#00B856);box-shadow:0 6px 20px rgba(0,146,70,.3);">
+                        🇮🇹 Email Italia
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- INFO BAR -->
+        <div class="contact-info-bar">
+            <div class="cib-item reveal">
+                <span class="cib-icon">📍</span>
+                <div>
+                    <h4>Dirección</h4>
+                    <p>Av. La Marina 2026, San Miguel, Lima – Perú</p>
+                </div>
+            </div>
+            <div class="cib-item reveal" style="transition-delay:.1s">
+                <span class="cib-icon">🕐</span>
+                <div>
+                    <h4>Horario de Atención</h4>
+                    <p>Lun – Sáb: 9:00 am – 9:00 pm</p>
+                </div>
+            </div>
+            <div class="cib-item reveal" style="transition-delay:.2s">
+                <span class="cib-icon">🌐</span>
+                <div>
+                    <h4>Redes Sociales</h4>
+                    <p>@dmacademy en Facebook, Instagram y TikTok</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ════════ FOOTER ════════ -->
+<footer>
+    <div class="footer-top">
+        <a href="index.html" class="logo"><img src="logo.png" alt="D&amp;M Academy" class="logo-img"><div class="logo-brand"><span class="brand-dm">D&amp;M</span><span class="brand-academy">Academy</span></div></a>
+        <div class="footer-social">
+            <a href="#" title="Facebook"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
+            <a href="#" title="Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></a>
+            <a href="#" title="YouTube"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+            <a href="#" title="TikTok"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
+            <a href="#" title="WhatsApp"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+        </div>
+    </div>
+    <div class="footer-grid">
+        <div class="footer-brand">
+            <p>Academia educativa de élite desde 2011. Formación integral para Primaria, Secundaria y Preuniversitario con metodología internacional inspirada en Perú, Italia y Estados Unidos.</p>
+        </div>
+        <div>
+            <h4>Primaria</h4>
+            <ul>
+                <li><a href="index2.html">Matemática</a></li>
+                <li><a href="index2.html">Inglés Básico</a></li>
+                <li><a href="index2.html">Italiano Básico 🇮🇹</a></li>
+                <li><a href="index2.html">Comprensión Lectora</a></li>
+                <li><a href="index2.html">Robótica</a></li>
+                <li><a href="index2.html">Arte</a></li>
+                <li><a href="index2.html">Informática</a></li>
+                <li><a href="index2.html">Historia Universal</a></li>
+                <li><a href="index2.html">Religión</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4>Secundaria</h4>
+            <ul>
+                <li><a href="index2.html">Álgebra</a></li>
+                <li><a href="index2.html">Trigonometría</a></li>
+                <li><a href="index2.html">Geometría</a></li>
+                <li><a href="index2.html">Física</a></li>
+                <li><a href="index2.html">Química General 🧪</a></li>
+                <li><a href="index2.html">Italiano A1–B2 🇮🇹</a></li>
+                <li><a href="index2.html">Inglés A1–B2 🇬🇧</a></li>
+                <li><a href="index2.html">Literatura</a></li>
+                <li><a href="index2.html">Historia Universal</a></li>
+                <li><a href="index2.html">Comprensión y Redacción</a></li>
+                <li><a href="index2.html">Programación 💻</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4>Academia</h4>
+            <ul>
+                <li><a href="#nosotros">Sobre Nosotros</a></li>
+                <li><a href="index4.html">Certificaciones</a></li>
+                <li><a href="index4.html#promos">Promociones</a></li>
+                <li><a href="index6.html">📖 Biblioteca Digital</a></li>
+                <li><a href="index3.html">Tareas</a></li>
+                <li><a href="#horarios">Horarios 2026</a></li>
+                <li><a href="#testimonios">Testimonios</a></li>
+            </ul>
+        </div>
+        <div class="footer-contact">
+            <h4>Contacto</h4>
+            <p>📍 Av. La Marina 2026, Lima</p>
+            <p>📧 <a href="mailto:info@dmacademy.edu.pe" style="color:#7B9FE8;text-decoration:none;">info@dmacademy.edu.pe</a></p>
+            <p>📞 +51 987 654 321</p>
+            <p>🕐 Lun–Sáb 9am–9pm</p>
+        </div>
+    </div>
+    <p class="footer-bottom">© 2026 D&amp;M Academy — Todos los derechos reservados · Perú 🇵🇪 · Italia 🇮🇹 · USA 🇺🇸</p>
+</footer>
+
+<!-- ════════ CHATBOT ════════ -->
+<div class="chatbot-container">
+    <div class="chat-box" id="chatBox">
+        <div class="chat-header">
+            <div>
+                <strong>Asistente D&amp;M Academy</strong>
+                <div class="chat-status"><span class="chat-dot"></span> En línea ahora</div>
+            </div>
+            <span onclick="toggleChat()" style="cursor:pointer;font-size:1.2rem;opacity:.75;">✕</span>
+        </div>
+        <div class="chat-content" id="chatContent">
+            <div class="msg bot-msg">¡Hola! 👋 Bienvenido a D&amp;M Academy. ¿En qué podemos ayudarte hoy?</div>
+        </div>
+        <div class="chat-actions">
+            <span class="action-chip" onclick="handleChat('admision')">📋 Admisión</span>
+            <span class="action-chip" onclick="handleChat('horarios')">📅 Horarios</span>
+            <span class="action-chip" onclick="handleChat('ubicacion')">📍 Ubicación</span>
+            <span class="action-chip" onclick="handleChat('humano')">👤 Hablar con Asesor</span>
+        </div>
+    </div>
+    <div class="chat-btn" onclick="toggleChat()">
+        <div class="chat-badge">1</div>
+        <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+        </svg>
+    </div>
+</div>
+
+<!-- ════════ COOKIE BANNER ════════ -->
+<div class="cookie-banner" id="cookieBanner">
+    <div class="cookie-icon">🍪</div>
+    <div class="cookie-text">
+        <h4>Usamos cookies para mejorar tu experiencia</h4>
+        <p>Utilizamos cookies propias y de terceros para analizar el tráfico y personalizar tu visita. <a href="#">Más información</a></p>
+    </div>
+    <div class="cookie-btns">
+        <button class="btn-cookie-accept" onclick="acceptCookies()">✓ Aceptar todo</button>
+        <button class="btn-cookie-decline" onclick="declineCookies()">Solo esenciales</button>
+    </div>
+</div>
+
+<script>
+/* ════════════════════════════════════
+   FULL-PAGE PARTICLES (fixed canvas)
+════════════════════════════════════ */
+(function(){
+    const canvas = document.getElementById('globalCanvas');
+    const ctx    = canvas.getContext('2d');
+    let W, H, pts = [];
+    const COLORS = [
+        'rgba(200,16,46,',   // Rojo — Perú / Italia / USA
+        'rgba(0,146,70,',    // Verde — Italia
+        'rgba(229,168,18,',  // Dorado
+        'rgba(0,40,104,',    // Azul marino — USA
+        'rgba(160,170,255,'  // Azul suave
+    ];
+
+    function resize(){ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function Pt(){
+        this.reset = function(){
+            this.x  = Math.random() * W;
+            this.y  = Math.random() * H;
+            this.sz = Math.random() * 2.2 + 0.4;
+            this.vx = (Math.random() - 0.5) * 0.5;
+            this.vy = (Math.random() - 0.5) * 0.5;
+            this.c  = COLORS[Math.floor(Math.random() * COLORS.length)];
+            this.a  = Math.random() * 0.32 + 0.07;
+            this.life = Math.random() * 100;
+            this.ml   = Math.random() * 220 + 100;
+        };
+        this.reset();
+    }
+    for(let i = 0; i < 180; i++) pts.push(new Pt());
+
+    let mx = -9999, my = -9999;
+    window.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    window.addEventListener('mouseleave', () => { mx = -9999; my = -9999; });
+
+    function draw(){
+        ctx.clearRect(0, 0, W, H);
+
+        pts.forEach(p => {
+            p.life++;
+            if(p.life > p.ml){ p.reset(); p.life = 0; return; }
+
+            // mouse repulsion
+            const dx = p.x - mx, dy = p.y - my;
+            const d  = Math.sqrt(dx*dx + dy*dy);
+            if(d < 110){ p.x += (dx/d) * 1.4; p.y += (dy/d) * 1.4; }
+
+            p.x += p.vx; p.y += p.vy;
+            // wrap
+            if(p.x < -10) p.x = W + 10; if(p.x > W + 10) p.x = -10;
+            if(p.y < -10) p.y = H + 10; if(p.y > H + 10) p.y = -10;
+
+            const fi = Math.min(p.life / 28, 1);
+            const fo = Math.min((p.ml - p.life) / 28, 1);
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.sz, 0, Math.PI * 2);
+            ctx.fillStyle = p.c + (p.a * fi * fo) + ')';
+            ctx.fill();
+        });
+
+        // connecting lines
+        for(let i = 0; i < pts.length; i++){
+            for(let j = i+1; j < pts.length; j++){
+                const dx = pts[i].x - pts[j].x;
+                const dy = pts[i].y - pts[j].y;
+                const d  = Math.sqrt(dx*dx + dy*dy);
+                if(d < 95){
+                    ctx.beginPath();
+                    ctx.moveTo(pts[i].x, pts[i].y);
+                    ctx.lineTo(pts[j].x, pts[j].y);
+                    ctx.strokeStyle = 'rgba(100,120,200,' + (0.055 * (1 - d/95)) + ')';
+                    ctx.lineWidth   = 0.7;
+                    ctx.stroke();
+                }
+            }
+        }
+        requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+/* ════════════════════════════════════
+   HERO CAROUSEL
+════════════════════════════════════ */
+const heroSlides = [
+    { title:'📗 Primaria', desc:'Bases sólidas con metodología lúdica e internacional' },
+    { title:'📘 Secundaria', desc:'Preparación avanzada con docentes especializados' },
+    { title:'📕 Preuniversitario Online', desc:'Clases en vivo para ingresar a las mejores universidades' }
+];
+let currentSlide = 0;
+const carouselImgs = document.querySelectorAll('#heroCarousel > img');
+const carouselDots = document.querySelectorAll('#carouselDots span');
+const carouselTitle = document.getElementById('carouselTitle');
+const carouselDesc = document.getElementById('carouselDesc');
+
+function goSlide(n){
+    carouselImgs[currentSlide].classList.remove('active');
+    carouselDots[currentSlide].classList.remove('active');
+    currentSlide = n;
+    carouselImgs[currentSlide].classList.add('active');
+    carouselDots[currentSlide].classList.add('active');
+    carouselTitle.textContent = heroSlides[n].title;
+    carouselDesc.textContent = heroSlides[n].desc;
+}
+setInterval(() => goSlide((currentSlide + 1) % 3), 4000);
+
+/* ════════════════════════════════════
+   HERO SLIDER (3 SLIDES)
+════════════════════════════════════ */
+const heroSlidesEl = document.querySelectorAll('.hero-slide');
+const heroDots = document.querySelectorAll('.hero-dot');
+const heroProgSegs = document.querySelectorAll('.hero-prog-seg');
+const SLIDE_DURATION = 6000; // 6s per slide (3s felt too fast)
+let heroSlideIdx = 0;
+let heroTimer = null;
+let progStart = null;
+let progRAF = null;
+
+function goHeroSlide(n) {
+    if (n === heroSlideIdx && heroSlidesEl[n].classList.contains('active')) {
+        // Already on this slide and visible — just restart progress
+        cancelAnimationFrame(progRAF);
+        progStart = performance.now();
+        function animFirst(now) {
+            const elapsed = now - progStart;
+            const pct = Math.min(elapsed / SLIDE_DURATION * 100, 100);
+            document.getElementById('progFill' + heroSlideIdx).style.width = pct + '%';
+            if (pct < 100) progRAF = requestAnimationFrame(animFirst);
+        }
+        progRAF = requestAnimationFrame(animFirst);
+        clearTimeout(heroTimer);
+        heroTimer = setTimeout(() => goHeroSlide((heroSlideIdx + 1) % heroSlidesEl.length), SLIDE_DURATION);
+        return;
+    }
+    cancelAnimationFrame(progRAF);
+    const oldIdx = heroSlideIdx;
+    // Exit old slide
+    heroSlidesEl[oldIdx].classList.remove('active');
+    heroSlidesEl[oldIdx].classList.add('exit');
+    heroDots[oldIdx].classList.remove('active');
+    heroProgSegs[oldIdx].classList.remove('active');
+    heroProgSegs[oldIdx].classList.add('done');
+    document.getElementById('progFill' + oldIdx).style.width = '100%';
+    // Clean up exit class after transition
+    setTimeout(() => heroSlidesEl[oldIdx].classList.remove('exit'), 900);
+    // Reset progress bars if looping back
+    if (n <= oldIdx || n === 0) {
+        heroProgSegs.forEach((s, i) => {
+            s.classList.remove('done', 'active');
+            document.getElementById('progFill' + i).style.width = '0';
+        });
+    }
+    // Enter new slide
+    heroSlideIdx = n;
+    heroSlidesEl[n].classList.add('active');
+    heroDots[n].classList.add('active');
+    heroProgSegs[n].classList.add('active');
+    // Animate progress fill
+    progStart = performance.now();
+    function animProg(now) {
+        const elapsed = now - progStart;
+        const pct = Math.min(elapsed / SLIDE_DURATION * 100, 100);
+        document.getElementById('progFill' + heroSlideIdx).style.width = pct + '%';
+        if (pct < 100) progRAF = requestAnimationFrame(animProg);
+    }
+    progRAF = requestAnimationFrame(animProg);
+    // Auto-advance
+    clearTimeout(heroTimer);
+    heroTimer = setTimeout(() => goHeroSlide((heroSlideIdx + 1) % heroSlidesEl.length), SLIDE_DURATION);
+}
+// Promo countdown timer for slide 3
+function updatePromoTimer() {
+    const target = new Date('2026-03-15T23:59:59');
+    const now = new Date();
+    const diff = target - now;
+    if (diff <= 0) return;
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const de = document.getElementById('tmDays');
+    const he = document.getElementById('tmHrs');
+    const me = document.getElementById('tmMin');
+    if (de) de.textContent = d;
+    if (he) he.textContent = h < 10 ? '0' + h : h;
+    if (me) me.textContent = m < 10 ? '0' + m : m;
+}
+updatePromoTimer();
+setInterval(updatePromoTimer, 60000);
+// Start first slide progress
+goHeroSlide(0);
+
+/* ════════════════════════════════════
+   SCROLL REVEAL
+════════════════════════════════════ */
+const revObs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, {threshold: .12});
+document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el => revObs.observe(el));
+
+/* ════════════════════════════════════
+   STATS COUNTER
+════════════════════════════════════ */
+const statObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+        if(!e.isIntersecting) return;
+        const t = +e.target.dataset.target, step = t / 120;
+        let n = 0;
+        const tick = () => {
+            n += step;
+            e.target.innerText = n < t ? Math.ceil(n) : t + '+';
+            if(n < t) setTimeout(tick, 14);
+        };
+        tick();
+        statObs.unobserve(e.target);
+    });
+}, {threshold: .5});
+document.querySelectorAll('.stat h3').forEach(el => statObs.observe(el));
+
+/* ════════════════════════════════════
+   HEADER SCROLL SHADOW
+════════════════════════════════════ */
+window.addEventListener('scroll', () => {
+    document.getElementById('mainHeader').classList.toggle('scrolled', window.scrollY > 20);
+});
+
+/* ════════════════════════════════════
+   MOBILE MENU
+════════════════════════════════════ */
+function toggleMenu(){
+    const h = document.getElementById('hamburger');
+    const m = document.getElementById('mobileMenu');
+    h.classList.toggle('open');
+    m.classList.toggle('open');
+    document.body.style.overflow = m.classList.contains('open') ? 'hidden' : '';
+}
+function closeMenu(){
+    document.getElementById('hamburger').classList.remove('open');
+    document.getElementById('mobileMenu').classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+/* ════════════════════════════════════
+   CHATBOT
+════════════════════════════════════ */
+const chatBox     = document.getElementById('chatBox');
+const chatContent = document.getElementById('chatContent');
+
+function toggleChat(){
+    chatBox.classList.toggle('active');
+    document.querySelector('.chat-badge').style.display = 'none';
+}
+function handleChat(opt){
+    const L = {
+        admision: 'Quiero información de admisión',
+        horarios:  '¿Cuáles son los horarios?',
+        ubicacion: '¿Dónde están ubicados?',
+        humano:    'Quiero hablar con un asesor'
+    };
+    const R = {
+        admision: '¡Con gusto! Las inscripciones están abiertas. Escríbenos al +51 987 654 321 y te enviamos la guía 2026.',
+        horarios:  'Turno mañana (9am–1pm) y tarde (3pm–7pm), de lunes a sábado.',
+        ubicacion: 'Estamos en Av. La Marina 2026, San Miguel, Lima 🗺️',
+        humano:    'Jorge, nuestro coordinador, te atenderá por WhatsApp: +51 987 654 321 😊'
+    };
+    const u = document.createElement('div');
+    u.className = 'msg user-msg'; u.innerText = L[opt];
+    chatContent.appendChild(u); chatContent.scrollTop = chatContent.scrollHeight;
+    setTimeout(() => {
+        const b = document.createElement('div');
+        b.className = 'msg bot-msg'; b.innerText = R[opt];
+        chatContent.appendChild(b); chatContent.scrollTop = chatContent.scrollHeight;
+    }, 650);
+}
+
+/* ════════════════════════════════════
+   SCHEDULE FILTER
+════════════════════════════════════ */
+function filterSchedule(day, btn){
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.schedule-row').forEach(r => {
+        r.style.display = r.dataset.day === day ? 'flex' : 'none';
+    });
+}
+
+/* ════════════════════════════════════
+   COOKIES
+════════════════════════════════════ */
+function showCookie(){
+    if(!localStorage.getItem('dmcookies'))
+        setTimeout(() => document.getElementById('cookieBanner').classList.add('show'), 1500);
+}
+function acceptCookies(){
+    localStorage.setItem('dmcookies', 'accepted');
+    document.getElementById('cookieBanner').classList.remove('show');
+}
+function declineCookies(){
+    localStorage.setItem('dmcookies', 'declined');
+    document.getElementById('cookieBanner').classList.remove('show');
+}
+showCookie();
+
+/* ════════════════════════════════════
+   RIPPLE ON BUTTONS
+════════════════════════════════════ */
+document.querySelectorAll('.btn-main').forEach(btn => {
+    btn.addEventListener('click', function(e){
+        const r    = document.createElement('span');
+        const rect = this.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        r.style.cssText = `
+            position:absolute; pointer-events:none; border-radius:50%;
+            width:${size}px; height:${size}px; background:rgba(255,255,255,.5);
+            left:${e.clientX - rect.left - size/2}px; top:${e.clientY - rect.top - size/2}px;
+            animation:ripple .6s ease-out;
+        `;
+        this.appendChild(r);
+        setTimeout(() => r.remove(), 600);
+    });
+});
+</script>
+</body>
+</html>

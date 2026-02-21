@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Programa Primaria | D&amp;M Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#002868;--navy-mid:#1A3D9A;--red:#C8102E;--green:#009246;--cream:#F7F8FC;--dark-bg:#071540;--txt:#111827;--txt-l:#6B7280;--gold:#E5A812;--shadow:0 16px 40px -8px rgba(0,0,0,.12);--btn-grad:linear-gradient(135deg,#002868,#1A3D9A)}
+*,::before,::after{margin:0;padding:0;box-sizing:border-box;font-family:'Outfit',sans-serif}
+html{scroll-behavior:smooth}body{background:var(--cream);color:var(--txt);overflow-x:hidden}
+#globalCanvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+.flag-stripe,.pg-hero,.pg-section,footer{position:relative;z-index:1}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .65s ease,transform .65s ease}.reveal.visible{opacity:1;transform:translateY(0)}
+.flag-stripe{height:5px;background:linear-gradient(to right,var(--red) 0% 33.3%,white 33.3% 66.6%,var(--green) 66.6% 100%)}
+
+/* HEADER */
+header{background:rgba(255,255,255,.97);backdrop-filter:blur(14px);border-bottom:1px solid rgba(0,40,104,.1);padding:.8rem 0;position:sticky;top:0;z-index:1000;transition:box-shadow .3s}
+header.scrolled{box-shadow:0 4px 24px rgba(0,40,104,.12)}
+nav{max-width:1400px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:0 2rem}
+.logo{font-size:1.75rem;font-weight:900;color:var(--dark-bg);display:flex;align-items:center;gap:14px;text-decoration:none}
+.logo-img{height:100px;width:auto;border-radius:14px;object-fit:contain;transition:all .4s cubic-bezier(.25,.46,.45,.94);filter:drop-shadow(0 4px 16px rgba(0,40,104,.45)) drop-shadow(0 1px 3px rgba(0,0,0,.2));animation:logoFloat 4s ease-in-out infinite,logoShine 6s ease-in-out infinite}
+.logo-img:hover{transform:scale(1.08) rotate(-2deg);filter:drop-shadow(0 8px 28px rgba(0,40,104,.6)) drop-shadow(0 2px 6px rgba(200,16,46,.3))}
+.logo-brand{display:flex;flex-direction:column;line-height:1.1;position:relative;padding-bottom:10px}
+.logo-brand::after{content:'';position:absolute;bottom:4px;left:0;width:100%;height:3px;border-radius:3px;background:linear-gradient(to right,#009246 33%,#fff 33% 66%,#CE2B37 66%)}
+.logo-brand::before{content:'';position:absolute;bottom:0;left:0;width:100%;height:3px;border-radius:3px;background:linear-gradient(to right,#D91023 33%,#fff 33% 66%,#D91023 66%)}
+.logo-brand .brand-dm{font-size:1.6rem;font-weight:900;color:var(--navy);letter-spacing:1px}
+.logo-brand .brand-academy{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:3.5px;color:var(--text-light)}
+header.scrolled .logo-brand .brand-dm{font-size:1.2rem}
+header.scrolled .logo-brand .brand-academy{font-size:.6rem;letter-spacing:2.5px}
+@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes logoShine{0%,100%{filter:drop-shadow(0 4px 16px rgba(0,40,104,.45)) drop-shadow(0 1px 3px rgba(0,0,0,.2))}50%{filter:drop-shadow(0 4px 20px rgba(0,40,104,.55)) drop-shadow(0 2px 8px rgba(229,168,18,.25))}}
+header.scrolled .logo-img{height:74px;animation:none}
+.nav-links{display:flex;gap:.3rem;list-style:none;align-items:center}
+.nav-links>li{position:relative;padding-bottom:12px;margin-bottom:-12px}
+.nav-links>li>a{color:var(--txt);text-decoration:none;font-weight:600;font-size:.9rem;transition:color .25s;padding:.6rem .85rem;display:flex;align-items:center;gap:5px;border-radius:8px}
+.nav-links>li>a:visited{color:var(--txt)}
+.nav-links>li>a:hover{color:var(--navy);background:rgba(0,40,104,.04)}
+.nav-links>li>a .arrow{font-size:.55rem;transition:transform .3s;opacity:.5;color:inherit}
+.nav-links>li:hover>a .arrow{transform:rotate(180deg);opacity:1}
+.nav-link-active{color:var(--navy)!important;font-weight:800!important}
+.nav-dropdown{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(8px);background:white;border-radius:16px;padding:1rem;box-shadow:0 20px 50px rgba(0,40,104,.18);border:1px solid rgba(0,40,104,.08);min-width:260px;opacity:0;visibility:hidden;transition:all .3s cubic-bezier(.165,.84,.44,1)}
+.nav-links>li:hover .nav-dropdown{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+.nav-dropdown::before{content:'';position:absolute;top:-14px;left:0;right:0;height:14px}
+.nav-dropdown::after{content:'';position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:16px;height:8px;background:white;clip-path:polygon(50% 0%,0% 100%,100% 100%)}
+.dd-item{display:flex;align-items:center;gap:12px;padding:.7rem 1rem;border-radius:10px;text-decoration:none;color:var(--txt);transition:all .2s;font-size:.88rem;font-weight:600}
+.dd-item:hover{background:rgba(0,40,104,.06);transform:translateX(4px)}
+.dd-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.dd-item>div{display:flex;flex-direction:column}.dd-item>div span{font-size:.72rem;color:var(--txt-l);font-weight:500;margin-top:1px}
+.dd-divider{height:1px;background:#f0f2f8;margin:.5rem 0}
+.nav-dropdown.mega{min-width:720px;display:grid;grid-template-columns:1fr 1fr 1fr;padding:.8rem}
+.nav-dropdown.mega .dd-divider{grid-column:1/-1}
+.nav-dropdown.mega .dd-header{grid-column:1/-1;padding:.3rem .8rem .1rem;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--txt-l)}
+.nav-dropdown.mega .dd-item{padding:.5rem .8rem;font-size:.82rem;gap:8px}
+.nav-dropdown.mega .dd-icon{width:30px;height:30px;border-radius:8px;font-size:.95rem}
+.nav-dropdown.mega .dd-item>div span{font-size:.65rem}
+.nav-btns{display:flex;align-items:center;gap:.6rem}
+.btn-portal{background:var(--btn-grad);color:white;padding:.6rem 1.3rem;border-radius:50px;font-weight:700;font-size:.85rem;text-decoration:none;transition:all .3s;display:inline-flex;align-items:center;gap:6px}
+.btn-portal:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,40,104,.35)}
+.btn-inscribete{background:linear-gradient(135deg,var(--red),#E84060,#FF6B6B);color:white;padding:.7rem 1.6rem;border-radius:50px;font-weight:800;font-size:.9rem;text-decoration:none;box-shadow:0 4px 18px rgba(200,16,46,.4);transition:all .3s;display:inline-flex;align-items:center;gap:8px;position:relative;overflow:hidden;animation:ctaPulse 2.5s ease-in-out infinite}
+@keyframes ctaPulse{0%,100%{box-shadow:0 4px 18px rgba(200,16,46,.4)}50%{box-shadow:0 4px 28px rgba(200,16,46,.65),0 0 0 6px rgba(200,16,46,.12)}}
+.btn-inscribete::before{content:'';position:absolute;top:0;left:-80%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);transform:skewX(-20deg);animation:btnShine 3s ease-in-out infinite}
+@keyframes btnShine{0%{left:-80%}100%{left:130%}}
+.btn-inscribete .pulse-dot{width:8px;height:8px;border-radius:50%;background:white;animation:pulseDot 1.5s infinite}
+@keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.6)}}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;z-index:1001}
+.hamburger span{width:26px;height:3px;background:var(--dark-bg);border-radius:2px;transition:all .35s;display:block}
+.hamburger.open span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+.mobile-menu{display:none;position:fixed;inset:0;z-index:999;background:rgba(7,21,64,.97);backdrop-filter:blur(14px);flex-direction:column;align-items:center;justify-content:center;gap:2.5rem}
+.mobile-menu.open{display:flex;animation:menuFade .35s ease}
+@keyframes menuFade{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.mobile-menu a{color:white;text-decoration:none;font-size:2rem;font-weight:900;transition:color .25s}
+.mobile-menu a:hover{color:var(--gold)}
+
+/* ══════ HERO ══════ */
+.pg-hero{background:linear-gradient(135deg,rgba(0,100,50,.95),rgba(0,146,70,.9),rgba(0,180,86,.85));color:white;padding:6rem 2rem 8rem;text-align:center;position:relative;overflow:hidden}
+.pg-hero::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 20% 80%,rgba(255,255,255,.08) 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(229,168,18,.12) 0%,transparent 45%)}
+.pg-hero .orb{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.06);pointer-events:none}
+.pg-hero .orb-1{width:500px;height:500px;top:-200px;right:-150px}.pg-hero .orb-2{width:300px;height:300px;bottom:-100px;left:-80px}
+.pg-hero-inner{max-width:800px;margin:0 auto;position:relative;z-index:1}
+.pg-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);font-weight:700;text-transform:uppercase;letter-spacing:1.5px;font-size:.75rem;padding:6px 18px;border-radius:30px;margin-bottom:1.5rem}
+.pg-hero h1{font-size:3.5rem;font-weight:900;line-height:1.1;margin-bottom:1rem}
+.pg-hero h1 em{font-style:normal;background:linear-gradient(135deg,var(--gold),#FFD770);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.pg-hero p{font-size:1.15rem;opacity:.85;line-height:1.7;max-width:650px;margin:0 auto 2rem}
+.pg-hero-stats{display:flex;justify-content:center;gap:3rem;flex-wrap:wrap}
+.pg-hero-stat{text-align:center}.pg-hero-stat strong{display:block;font-size:2.2rem;font-weight:900}.pg-hero-stat span{font-size:.78rem;opacity:.7;text-transform:uppercase;letter-spacing:1px}
+
+/* ══════ SECTIONS ══════ */
+.pg-section{max-width:1200px;margin:0 auto;padding:5rem 2rem}
+.pg-section-header{text-align:center;margin-bottom:3.5rem}
+.pg-section-header .tag{display:inline-block;background:rgba(0,146,70,.08);color:var(--green);font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:2px;padding:5px 16px;border-radius:30px;margin-bottom:1rem;border:1px solid rgba(0,146,70,.15)}
+.pg-section-header h2{font-size:2.4rem;font-weight:900;color:var(--dark-bg);margin-bottom:.5rem}
+.pg-section-header h2 em{font-style:normal;color:var(--green)}
+.pg-section-header p{color:var(--txt-l);font-size:1rem}
+
+/* Method grid */
+.method-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2rem}
+.method-card{background:white;border-radius:20px;padding:2rem;box-shadow:var(--shadow);border:1.5px solid rgba(0,0,0,.04);transition:all .35s;position:relative;overflow:hidden}
+.method-card:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(0,0,0,.12)}
+.method-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:20px 20px 0 0}
+.method-card:nth-child(1)::before{background:var(--green)}.method-card:nth-child(2)::before{background:var(--gold)}.method-card:nth-child(3)::before{background:var(--navy)}.method-card:nth-child(4)::before{background:var(--red)}
+.mc-icon{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin-bottom:1.2rem}
+.method-card h3{font-size:1.15rem;font-weight:900;color:var(--dark-bg);margin-bottom:.5rem}
+.method-card p{font-size:.88rem;color:var(--txt-l);line-height:1.65}
+.method-card ul{list-style:none;margin-top:.8rem}
+.method-card ul li{padding:.4rem 0;font-size:.85rem;color:var(--txt);font-weight:600;display:flex;align-items:center;gap:8px}
+.method-card ul li::before{content:'✓';font-weight:900;color:var(--green);font-size:.9rem}
+
+/* Timeline */
+.timeline{position:relative;padding-left:3rem}
+.timeline::before{content:'';position:absolute;left:14px;top:0;bottom:0;width:3px;background:linear-gradient(to bottom,var(--green),var(--gold));border-radius:4px}
+.tl-item{position:relative;margin-bottom:2.5rem}
+.tl-dot{position:absolute;left:-3rem;top:4px;width:30px;height:30px;border-radius:50%;background:white;border:3px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:.85rem;box-shadow:0 4px 12px rgba(0,146,70,.2)}
+.tl-item h3{font-size:1.1rem;font-weight:800;color:var(--dark-bg);margin-bottom:.3rem}
+.tl-item p{font-size:.88rem;color:var(--txt-l);line-height:1.6}
+
+/* Staff grid */
+.staff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem}
+.staff-card{background:white;border-radius:18px;padding:1.8rem;box-shadow:var(--shadow);border:1.5px solid rgba(0,0,0,.04);text-align:center;transition:all .35s}
+.staff-card:hover{transform:translateY(-5px)}
+.staff-avatar{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 1rem;border:3px solid}
+.staff-card h3{font-size:1rem;font-weight:800;color:var(--dark-bg);margin-bottom:.2rem}
+.staff-card .staff-role{font-size:.82rem;color:var(--green);font-weight:700;margin-bottom:.5rem}
+.staff-card p{font-size:.8rem;color:var(--txt-l);line-height:1.55}
+.staff-badges{display:flex;gap:.4rem;justify-content:center;margin-top:.8rem;flex-wrap:wrap}
+.staff-badges span{font-size:.68rem;padding:3px 10px;border-radius:20px;font-weight:700;background:rgba(0,146,70,.08);color:var(--green)}
+
+/* Benefits */
+.benefits-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.benefit-card{background:white;border-radius:20px;padding:2rem;box-shadow:var(--shadow);border:1.5px solid rgba(0,0,0,.04);transition:all .35s}
+.benefit-card:hover{transform:translateY(-5px)}
+.benefit-card.highlight{background:linear-gradient(135deg,rgba(229,168,18,.08),rgba(255,215,112,.05));border-color:rgba(229,168,18,.2)}
+.bc-icon{font-size:2.2rem;margin-bottom:1rem}
+.benefit-card h3{font-size:1.15rem;font-weight:900;color:var(--dark-bg);margin-bottom:.5rem}
+.benefit-card p{font-size:.88rem;color:var(--txt-l);line-height:1.65}
+.bc-tag{display:inline-block;margin-top:.8rem;font-size:.75rem;font-weight:800;padding:4px 14px;border-radius:20px}
+.discount-box{background:linear-gradient(135deg,var(--green),#00B856);color:white;border-radius:24px;padding:2.5rem;margin-top:3rem;display:flex;align-items:center;gap:2.5rem;box-shadow:0 16px 48px rgba(0,146,70,.25);position:relative;overflow:hidden}
+.discount-box::before{content:'';position:absolute;top:0;left:-80%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);transform:skewX(-20deg);animation:btnShine 5s ease-in-out infinite}
+.discount-box .db-pct{font-size:4rem;font-weight:900;line-height:1;text-shadow:0 4px 20px rgba(0,0,0,.2)}
+.discount-box h3{font-size:1.3rem;font-weight:800;margin-bottom:.4rem}
+.discount-box p{font-size:.9rem;opacity:.85;line-height:1.6}
+
+/* CTA bottom */
+.pg-cta{background:var(--dark-bg);color:white;padding:4rem 2rem;text-align:center;position:relative;overflow:hidden}
+.pg-cta::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 50%,rgba(0,146,70,.15),transparent 50%),radial-gradient(ellipse at 70% 50%,rgba(229,168,18,.1),transparent 50%)}
+.pg-cta h2{font-size:2rem;font-weight:900;margin-bottom:1rem;position:relative;z-index:1}
+.pg-cta p{font-size:1rem;opacity:.7;margin-bottom:2rem;position:relative;z-index:1}
+.pg-cta-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;position:relative;z-index:1}
+.pg-cta-btns a{padding:.9rem 2rem;border-radius:14px;font-weight:800;font-size:.95rem;text-decoration:none;color:white;transition:all .3s;display:inline-flex;align-items:center;gap:8px}
+
+footer{background:var(--dark-bg);color:white;padding:2rem;text-align:center;font-size:.82rem;opacity:.7}
+
+@media(max-width:900px){
+.nav-links{display:none}.btn-inscribete.desktop-only,.btn-portal.desktop-only{display:none}.hamburger{display:flex}
+.pg-hero h1{font-size:2.6rem}.pg-hero-stats{gap:1.5rem}
+.benefits-grid{grid-template-columns:1fr}.discount-box{flex-direction:column;text-align:center;gap:1.5rem}
+}
+@media(max-width:480px){nav{padding:0 1.2rem}.pg-hero{padding:4rem 1.2rem 5rem}.pg-section{padding:3rem 1.2rem}}
+
+        /* Language Toggle */
+        .lang-switch{display:flex;align-items:center;gap:3px;margin-right:.5rem;}
+        .lang-btn{width:32px;height:24px;border-radius:6px;border:2px solid #e5e9f2;background:white;cursor:pointer;font-size:.7rem;font-weight:800;color:var(--txt-l);transition:all .25s;padding:0;display:flex;align-items:center;justify-content:center;}
+        .lang-btn:hover{border-color:var(--navy);color:var(--navy);}
+        .lang-btn.active{border-color:var(--navy);background:var(--navy);color:white;}
+    </style>
+</head>
+<body data-page="index8">
+<div class="flag-stripe"></div>
+<canvas id="globalCanvas"></canvas>
+
+<!-- HEADER -->
+<header id="mainHeader">
+<nav>
+    <a href="index.html" class="logo"><img src="logo.png" alt="D&amp;M Academy" class="logo-img"><div class="logo-brand"><span class="brand-dm">D&amp;M</span><span class="brand-academy">Academy</span></div></a>
+    <ul class="nav-links">
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="index.html#nosotros">Academia <span class="arrow">▼</span></a><div class="nav-dropdown"><a href="index.html#nosotros" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">🏫</span><div>Sobre Nosotros<span>Misión, visión y metas</span></div></a><a href="index.html#testimonios" class="dd-item"><span class="dd-icon" style="background:rgba(229,168,18,.1);">⭐</span><div>Testimonios<span>Lo que dicen las familias</span></div></a><a href="index4.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">🏅</span><div>Certificaciones<span>Academia &amp; Italia</span></div></a><a href="index4.html#promos" class="dd-item"><span class="dd-icon" style="background:rgba(229,168,18,.1);">🏷️</span><div>Promociones<span>Descuentos y ofertas</span></div></a><div class="dd-divider"></div><a href="index8.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">📗</span><div>Programa Primaria<span>Metodología, docentes y beneficios</span></div></a><a href="index9.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">📘</span><div>Programa Secundaria<span>Metodología, docentes y beneficios</span></div></a><div class="dd-divider"></div><a href="index.html#horarios" class="dd-item"><span class="dd-icon" style="background:rgba(200,16,46,.08);">📅</span><div>Horarios 2026<span>Agenda semanal completa</span></div></a></div></li>
+        <li><a href="index2.html" class="nav-link-active">Cursos <span class="arrow">▼</span></a><div class="nav-dropdown mega"><span class="dd-header">📗 Primaria</span><a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">➕</span><div>Matemática<span>Aritmética y geometría</span></div></a><a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">🇬🇧</span><div>Inglés Básico<span>Metodología inmersiva</span></div></a><a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">🇮🇹</span><div>Italiano Básico<span>Cultura italiana</span></div></a><a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(123,63,190,.08);">📖</span><div>Comprensión Lectora<span>Lectura y análisis</span></div></a><a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(229,168,18,.1);">🤖</span><div>Robótica<span>LEGO WeDo &amp; Arduino</span></div></a><a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(229,168,18,.1);">🎨</span><div>Arte<span>Dibujo, pintura y más</span></div></a><a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,119,182,.08);">💻</span><div>Informática<span>Ofimática y Scratch</span></div></a><a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(139,105,20,.08);">🏛️</span><div>Historia Universal<span>Civilizaciones y más</span></div></a><a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(107,33,168,.08);">✝️</span><div>Religión<span>Valores y fe</span></div></a><a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(21,101,192,.08);">✍️</span><div>Caligrafía y Ortografía<span>Escritura y reglas</span></div></a><a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(198,40,40,.08);">🎤</span><div>Oratoria<span>Expresión oral</span></div></a><div class="dd-divider"></div><span class="dd-header">📘 Secundaria</span><a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(29,59,168,.08);">🔣</span><div>Álgebra<span>Ecuaciones y polinomios</span></div></a><a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(124,58,237,.08);">📏</span><div>Trigonometría<span>Razones y funciones</span></div></a><a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(180,83,9,.08);">📐</span><div>Geometría<span>Plana y del espacio</span></div></a><a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(200,16,46,.08);">⚛️</span><div>Física<span>Mecánica y ondas</span></div></a><a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(14,124,97,.08);">🧪</span><div>Química General<span>Estequiometría y lab</span></div></a><a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">🇮🇹</span><div>Italiano A1–B2<span>Preparación CILS</span></div></a><a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(27,94,32,.08);">🇬🇧</span><div>Inglés A1–B2<span>Certificaciones Cambridge</span></div></a><a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(123,63,190,.08);">📚</span><div>Literatura<span>Universal y peruana</span></div></a><a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(139,105,20,.08);">🏛️</span><div>Historia Universal<span>Contemporánea</span></div></a><a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(220,38,38,.08);">✍️</span><div>Comprensión y Redacción<span>Razonamiento verbal</span></div></a><a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(13,71,161,.08);">💻</span><div>Programación<span>HTML, CSS, JS &amp; Python</span></div></a></div></li>
+        <li><a href="index6.html">Biblioteca <span class="arrow">▼</span></a><div class="nav-dropdown"><a href="index6.html#primaria" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">📗</span><div>Primaria<span>Libros para 1° a 6° grado</span></div></a><a href="index6.html#secundaria" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">📘</span><div>Secundaria<span>Textos de 1° a 5° año</span></div></a></div></li>
+        <li><a href="javascript:void(0)">Recursos <span class="arrow">▼</span></a><div class="nav-dropdown"><a href="index3.html" class="dd-item"><span class="dd-icon" style="background:rgba(200,16,46,.08);">📋</span><div>Tareas<span>Panel de seguimiento</span></div></a><div class="dd-divider"></div><a href="index.html#contacto" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">📞</span><div>Contacto<span>WhatsApp &amp; Email</span></div></a></div></li>
+    </ul>
+    <div class="lang-switch"><button class="lang-btn active" data-l="es" onclick="setLang('es')">ES</button><button class="lang-btn" data-l="en" onclick="setLang('en')">EN</button><button class="lang-btn" data-l="it" onclick="setLang('it')">IT</button></div><div class="nav-btns"><a href="index7.html" class="btn-portal desktop-only">🔐 Portal</a><a href="index5.html" class="btn-inscribete desktop-only"><span class="pulse-dot"></span> Inscríbete</a></div>
+    <div class="hamburger" id="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+</nav>
+</header>
+<div class="mobile-menu" id="mobileMenu">
+    <a href="index.html" onclick="closeMenu()">Inicio</a>
+    <a href="index2.html" onclick="closeMenu()">Cursos</a>
+    <a href="index6.html" onclick="closeMenu()">📖 Biblioteca</a>
+    <a href="index3.html" onclick="closeMenu()">📋 Tareas</a>
+    <a href="index7.html" onclick="closeMenu()" style="color:#E5A812;">🔐 Portal D&amp;M</a>
+    <a href="index5.html" onclick="closeMenu()" style="color:var(--gold);">🚀 Inscríbete</a>
+</div>
+
+<!-- ══════ HERO ══════ -->
+<section class="pg-hero">
+    <div class="orb orb-1"></div><div class="orb orb-2"></div>
+    <div class="pg-hero-inner">
+        <span class="pg-tag">📗 Programa de Primaria 2026</span>
+        <h1 data-i18n="h_p8_title">Educación de <em>Excelencia</em> para los más Jóvenes</h1>
+        <p>Formamos las bases académicas y personales de cada alumno con metodología lúdica, docentes certificados y un entorno diseñado para el aprendizaje efectivo.</p>
+        <div class="pg-hero-stats">
+            <div class="pg-hero-stat"><strong>11</strong><span>Materias</span></div>
+            <div class="pg-hero-stat"><strong>15</strong><span>Max. alumnos/aula</span></div>
+            <div class="pg-hero-stat"><strong>98%</strong><span>Satisfacción</span></div>
+            <div class="pg-hero-stat"><strong>9</strong><span>Docentes</span></div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════ MÉTODO DE ENSEÑANZA ══════ -->
+<div class="pg-section">
+    <div class="pg-section-header reveal">
+        <span class="tag">🎯 Método de Enseñanza</span>
+        <h2 data-i18n="h_p8_method">Nuestra <em>Metodología</em></h2>
+        <p>Un sistema integral diseñado para que cada niño aprenda a su propio ritmo</p>
+    </div>
+    <div class="method-grid">
+        <div class="method-card reveal">
+            <div class="mc-icon" style="background:rgba(0,146,70,.1);">🎮</div>
+            <h3>Aprendizaje Lúdico</h3>
+            <p>Usamos juegos educativos, dinámicas grupales y material interactivo. Los niños aprenden jugando y desarrollan amor por el estudio.</p>
+            <ul><li>Gamificación por puntos y recompensas</li><li>Material didáctico visual y táctil</li><li>Proyectos creativos cada bimestre</li></ul>
+        </div>
+        <div class="method-card reveal" style="transition-delay:.1s">
+            <div class="mc-icon" style="background:rgba(229,168,18,.1);">🧠</div>
+            <h3>Aprendizaje Personalizado</h3>
+            <p>Evaluamos el estilo de aprendizaje de cada alumno (visual, auditivo, kinestésico) y adaptamos la enseñanza a sus fortalezas.</p>
+            <ul><li>Diagnóstico inicial por alumno</li><li>Plan de refuerzo individualizado</li><li>Reportes semanales a padres vía WhatsApp</li></ul>
+        </div>
+        <div class="method-card reveal" style="transition-delay:.2s">
+            <div class="mc-icon" style="background:rgba(0,40,104,.08);">📐</div>
+            <h3>Metodología Singapur</h3>
+            <p>En Matemática aplicamos el método Singapur: de lo concreto a lo pictórico, y de lo pictórico a lo abstracto.</p>
+            <ul><li>Manipulativos (bloques, regletas)</li><li>Resolución de problemas paso a paso</li><li>Pensamiento lógico desde los 6 años</li></ul>
+        </div>
+        <div class="method-card reveal" style="transition-delay:.3s">
+            <div class="mc-icon" style="background:rgba(200,16,46,.08);">🌍</div>
+            <h3>Inmersión en Idiomas</h3>
+            <p>Clases de inglés e italiano 100% inmersivas. Los niños escuchan, hablan y piensan en el idioma desde el primer día.</p>
+            <ul><li>Profesores nativos/bilingües</li><li>Canciones, cuentos y teatros en idioma</li><li>Certificación interna al final del año</li></ul>
+        </div>
+    </div>
+</div>
+
+<!-- ══════ SISTEMA DE TAREAS ══════ -->
+<div class="pg-section" style="background:white;max-width:100%;padding:5rem 2rem;margin:0">
+    <div style="max-width:1200px;margin:0 auto;">
+        <div class="pg-section-header reveal">
+            <span class="tag">📋 Sistema de Tareas</span>
+            <h2 data-i18n="h_p8_tareas">Cómo Funcionan las <em>Tareas</em></h2>
+            <p>Un sistema organizado que fomenta la responsabilidad y el hábito de estudio</p>
+        </div>
+        <div class="timeline reveal">
+            <div class="tl-item"><div class="tl-dot">1</div><h3>Asignación en Clase</h3><p>El profesor asigna la tarea durante la clase, explicando los objetivos y el plazo de entrega. Cada tarea está alineada con lo enseñado esa semana.</p></div>
+            <div class="tl-item"><div class="tl-dot">2</div><h3>Notificación a Padres</h3><p>Los padres reciben un mensaje automático vía WhatsApp y en el Portal D&amp;M con la tarea, instrucciones y fecha límite. Todo queda registrado digitalmente.</p></div>
+            <div class="tl-item"><div class="tl-dot">3</div><h3>Desarrollo Supervisado</h3><p>Los alumnos trabajan en casa con apoyo del material online. Si tienen dudas, pueden usar el chat del Portal para consultar al profesor hasta las 8pm.</p></div>
+            <div class="tl-item"><div class="tl-dot">4</div><h3>Entrega y Corrección</h3><p>Las tareas se entregan en clase o por el Portal. El profesor corrige, deja comentarios personalizados y califica en un máximo de 48 horas.</p></div>
+            <div class="tl-item"><div class="tl-dot">5</div><h3>Retroalimentación</h3><p>Los padres reciben el resultado con recomendaciones. Si la nota es baja, se activa un plan de refuerzo automático con ejercicios adicionales.</p></div>
+        </div>
+    </div>
+</div>
+
+<!-- ══════ SISTEMA DE CAPTACIÓN / ATENCIÓN ══════ -->
+<div class="pg-section">
+    <div class="pg-section-header reveal">
+        <span class="tag">🎯 Sistema Anti-Distracción</span>
+        <h2 data-i18n="h_p8_focus">Máxima <em>Concentración</em> en Clase</h2>
+        <p>Técnicas probadas para mantener la atención y el enfoque de cada alumno</p>
+    </div>
+    <div class="method-grid">
+        <div class="method-card reveal">
+            <div class="mc-icon" style="background:rgba(124,58,237,.08);">⏱️</div>
+            <h3>El Método Pomodoro Infantil: Aprendizaje y Juego en Equilibrio</h3>
+            <p>El Método Pomodoro Infantil es una adaptación inteligente de la famosa técnica de productividad, rediseñada específicamente para respetar el ritmo biológico de los niños.
+            En lugar de forzar largas y agotadoras sesiones de estudio, este sistema divide el trabajo en bloques de 20 minutos de concentración exclusiva (para tareas escolares, lectura o aprendizaje), seguidos inmediatamente por 5 minutos de "pausa activa". Lejos de usar pantallas en este descanso, el niño realiza actividades físicas como estiramientos, retos de movimiento, juegos rápidos o ejercicios de respiración. Una vez terminada la pausa, el cerebro está listo para otro ciclo de 20 minutos.</p>
+        </div>
+        <div class="method-card reveal" style="transition-delay:.1s">
+            <div class="mc-icon" style="background:rgba(0,146,70,.1);">📵</div>
+            <h3>La Zona Libre de Distracciones Online: Un Santuario Digital y Físico para el Aprendizaje</h3>
+            <p>Llevar el concepto de un "Aula sin distracciones" al entorno online es uno de los mayores desafíos, pero también una de las estrategias más efectivas para el aprendizaje a distancia. Este enfoque combina la preparación del espacio físico en casa con una configuración digital estricta.
+            El objetivo es crear un ecosistema híbrido donde el estudiante se conecta a sus clases virtuales desde un entorno físico acústicamente controlado, con iluminación ergonómica, y donde se prohíbe absolutamente la presencia de teléfonos celulares u otros dispositivos no autorizados que no sean la pantalla principal de estudio. Además, el entorno digital se configura para bloquear notificaciones y accesos a redes sociales durante el tiempo de aprendizaje.</p>
+        </div>
+        <div class="method-card reveal" style="transition-delay:.2s">
+            <div class="mc-icon" style="background:rgba(229,168,18,.1);">🏆</div>
+            <h3>El Sistema de Puntos y Recompensas: Gamificación Estratégica con Meta Académica</h3>
+            <p>El Sistema de Puntos y Recompensas transforma el aula (ya sea física o virtual) en un entorno de aprendizaje gamificado. En este modelo, cada alumno acumula "moneda virtual" o puntos al demostrar comportamientos deseables: participación activa, excelencia académica, compañerismo o esfuerzo sostenido.
+            Estos puntos alimentan una economía interna donde los estudiantes pueden canjear sus ganancias por micro-recompensas a corto plazo (como insignias digitales, premios físicos pequeños o privilegios especiales en clase). Sin embargo, el verdadero motor de este sistema es su Meta Final: la posibilidad de acumular suficientes puntos para ganar 1 punto entero sumado a su calificación final. Esta estructura crea un puente perfecto entre la gratificación inmediata y el esfuerzo a largo plazo.</p>
+        </div>
+        <div class="method-card reveal" style="transition-delay:.3s">
+            <div class="mc-icon" style="background:rgba(200,16,46,.08);">👁️</div>
+            <h3>El Monitoreo Activo Online: Presencia y Dinamismo en el Aula Virtual</h3>
+            <p>El Monitoreo Activo es una estrategia pedagógica esencial que, al trasladarse al entorno online, requiere una intencionalidad aún mayor. Este método establece un límite estricto de máximo 15 alumnos por aula virtual para garantizar que nadie se convierta en un espectador pasivo.
+            En lugar de caminar físicamente entre los pupitres, el docente "circula" digitalmente: monitorea las cámaras, utiliza el chat en tiempo real, visita salas de grupos pequeños (breakout rooms) y mantiene un contacto visual directo mirando a la lente de su cámara. Para evitar la fatiga frente a la pantalla, la regla de oro es alternar el tipo de actividad cada 15 a 20 minutos, pasando de la exposición teórica a encuestas interactivas, debates rápidos o trabajo colaborativo, sosteniendo así el interés de principio a fin.</p>
+        </div>
+    </div>
+</div>
+
+<!-- ══════ MALLA DOCENTE ══════ -->
+<div class="pg-section" style="background:white;max-width:100%;padding:5rem 2rem;margin:0">
+    <div style="max-width:1200px;margin:0 auto;">
+        <div class="pg-section-header reveal">
+            <span class="tag">👨‍🏫 Plana Docente</span>
+            <h2>Nuestros <em>Profesores</em> de Primaria</h2>
+            <p>Profesionales certificados con experiencia en educación infantil y primaria</p>
+        </div>
+        <div class="staff-grid">
+            <div class="staff-card reveal"><div class="staff-avatar" style="background:rgba(0,40,104,.08);border-color:var(--navy);">📐</div><h3>Prof. Carlos Mendoza</h3><div class="staff-role">Matemática</div><p>Licenciado en Educación Matemática. 8 años de experiencia. Especialista en Método Singapur.</p><div class="staff-badges"><span>Método Singapur</span><span>8 años exp.</span></div></div>
+            <div class="staff-card reveal" style="transition-delay:.05s"><div class="staff-avatar" style="background:rgba(0,146,70,.08);border-color:var(--green);">🇬🇧</div><h3>Lic. Alessandra Rossi</h3><div class="staff-role">Inglés Básico</div><p>Bilingüe inglés-italiano. Certificación CELTA Cambridge. Especialista en enseñanza para niños.</p><div class="staff-badges"><span>CELTA</span><span>Bilingüe</span></div></div>
+            <div class="staff-card reveal" style="transition-delay:.1s"><div class="staff-avatar" style="background:rgba(0,146,70,.08);border-color:var(--green);">🇮🇹</div><h3>Prof. Marco Bianchi</h3><div class="staff-role">Italiano Básico</div><p>Nativo italiano. Magíster en Enseñanza de Italiano L2. Ex profesor en la Universidad de Perugia.</p><div class="staff-badges"><span>Nativo</span><span>Magíster</span></div></div>
+            <div class="staff-card reveal" style="transition-delay:.15s"><div class="staff-avatar" style="background:rgba(123,63,190,.08);border-color:#7B3FBE;">📖</div><h3>Prof. Sandra Herrera</h3><div class="staff-role">Comprensión Lectora</div><p>Especialista en animación a la lectura y escritura creativa. Autora de material didáctico propio.</p><div class="staff-badges"><span>Escritora</span><span>10 años exp.</span></div></div>
+            <div class="staff-card reveal" style="transition-delay:.2s"><div class="staff-avatar" style="background:rgba(229,168,18,.1);border-color:var(--gold);">🤖</div><h3>Ing. Carlos Martínez</h3><div class="staff-role">Robótica</div><p>Ingeniero Mecatrónico. Certificado LEGO Education. Coach de equipos de robótica ganadores regionales.</p><div class="staff-badges"><span>LEGO Cert.</span><span>Ing. Mecatr.</span></div></div>
+            <div class="staff-card reveal" style="transition-delay:.25s"><div class="staff-avatar" style="background:rgba(229,168,18,.1);border-color:var(--gold);">🎨</div><h3>Lic. Valentina Torres</h3><div class="staff-role">Arte</div><p>Licenciada en Bellas Artes. Especialista en arte terapia infantil. Exposiciones en Lima y Cusco.</p><div class="staff-badges"><span>Bellas Artes</span><span>Arte Terapia</span></div></div>
+            <div class="staff-card reveal" style="transition-delay:.3s"><div class="staff-avatar" style="background:rgba(0,119,182,.08);border-color:#0077B6;">💻</div><h3>Ing. Diego Salazar</h3><div class="staff-role">Informática</div><p>Ingeniero de Sistemas. Certificado Google for Education. Especialista en Scratch y pensamiento computacional.</p><div class="staff-badges"><span>Google Cert.</span><span>Scratch</span></div></div>
+            <div class="staff-card reveal" style="transition-delay:.35s"><div class="staff-avatar" style="background:rgba(139,105,20,.08);border-color:#8B6914;">🏛️</div><h3>Prof. Luis Fernández</h3><div class="staff-role">Historia Universal</div><p>Historiador con Maestría en Didáctica. Autor de "Historia para Niños". Narrador de cuentos históricos.</p><div class="staff-badges"><span>Maestría</span><span>Autor</span></div></div>
+            <div class="staff-card reveal" style="transition-delay:.4s"><div class="staff-avatar" style="background:rgba(107,33,168,.08);border-color:#6B21A8;">✝️</div><h3>Prof. Carmen Vega</h3><div class="staff-role">Religión</div><p>Licenciada en Educación Religiosa. Formadora en valores y convivencia. Catequista certificada.</p><div class="staff-badges"><span>Lic. Educ.</span><span>Valores</span></div></div>
+        </div>
+    </div>
+</div>
+
+<!-- ══════ BENEFICIOS Y DESCUENTOS ══════ -->
+<div class="pg-section">
+    <div class="pg-section-header reveal">
+        <span class="tag">🏷️ Beneficios &amp; Descuentos</span>
+        <h2 data-i18n="h_p8_benefits">Recompensamos la <em>Excelencia</em></h2>
+        <p>Incentivos reales para los alumnos más destacados y sus familias</p>
+    </div>
+    <div class="benefits-grid">
+        <div class="benefit-card highlight reveal">
+            <span class="bc-icon">🥇</span>
+            <h3>Tercio Superior — 25% OFF</h3>
+            <p>Los alumnos que se ubican en el tercio superior de notas de su grado reciben automáticamente un 25% de descuento en la mensualidad del siguiente bimestre.</p>
+            <span class="bc-tag" style="background:rgba(229,168,18,.15);color:#9A6A00;">Automático · Cada bimestre</span>
+        </div>
+        <div class="benefit-card highlight reveal" style="transition-delay:.1s">
+            <span class="bc-icon">🏆</span>
+            <h3>Primer Puesto — 50% OFF</h3>
+            <p>El alumno con el promedio más alto de todo su nivel recibe una beca del 50% en la mensualidad del siguiente bimestre. Se recalcula cada periodo.</p>
+            <span class="bc-tag" style="background:rgba(229,168,18,.15);color:#9A6A00;">Beca · Primer puesto</span>
+        </div>
+        <div class="benefit-card reveal" style="transition-delay:.2s">
+            <span class="bc-icon">👨‍👩‍👧‍👦</span>
+            <h3>Descuento Familiar</h3>
+            <p>Al inscribir 2 o más hermanos en cualquier programa, todos reciben 15% de descuento permanente en la mensualidad durante todo el año escolar.</p>
+            <span class="bc-tag" style="background:rgba(0,146,70,.1);color:var(--green);">15% · Permanente</span>
+        </div>
+        <div class="benefit-card reveal" style="transition-delay:.3s">
+            <span class="bc-icon">📅</span>
+            <h3>Matrícula Anticipada</h3>
+            <p>Inscríbete antes del 15 de marzo y obtén 30% de descuento en la matrícula más un kit escolar gratuito valorizado en S/ 150.</p>
+            <span class="bc-tag" style="background:rgba(200,16,46,.08);color:var(--red);">30% · Hasta 15 marzo</span>
+        </div>
+    </div>
+    <div class="discount-box reveal">
+        <div class="db-pct">25%</div>
+        <div><h3>🎓 ¿Tu hijo está en el tercio superior?</h3><p>El descuento se aplica automáticamente cada bimestre. Solo necesitas que mantenga su promedio dentro del top 33% de su grado. Sin trámites, sin papeleos — nosotros lo calculamos por ti.</p></div>
+    </div>
+</div>
+
+<!-- CTA -->
+<div class="pg-cta">
+    <h2>¿Listo para darle a tu hijo la mejor educación? 🚀</h2>
+    <p>Plazas limitadas a 15 alumnos por aula. No pierdas la oportunidad.</p>
+    <div class="pg-cta-btns">
+        <a href="index5.html" style="background:linear-gradient(135deg,var(--red),#E84060);box-shadow:0 8px 24px rgba(200,16,46,.35);">🚀 Inscríbete Ahora</a>
+        <a href="index9.html" style="background:linear-gradient(135deg,var(--navy),#1E50A2);box-shadow:0 8px 24px rgba(0,40,104,.35);">📘 Ver Programa Secundaria</a>
+        <a href="index.html#contacto" style="background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.3);">📞 Contáctanos</a>
+    </div>
+</div>
+
+<footer><p>© 2026 D&amp;M Academy — Programa Primaria · Perú 🇵🇪 · Italia 🇮🇹</p></footer>
+
+<script>
+function toggleMenu(){document.getElementById('hamburger').classList.toggle('open');document.getElementById('mobileMenu').classList.toggle('open')}
+function closeMenu(){document.getElementById('hamburger').classList.remove('open');document.getElementById('mobileMenu').classList.remove('open')}
+window.addEventListener('scroll',()=>{document.getElementById('mainHeader').classList.toggle('scrolled',window.scrollY>20)});
+const revObs=new IntersectionObserver(e=>{e.forEach(el=>{if(el.isIntersecting)el.target.classList.add('visible')})},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>revObs.observe(el));
+const c=document.getElementById('globalCanvas'),cx=c.getContext('2d');function rz(){c.width=innerWidth;c.height=innerHeight}rz();addEventListener('resize',rz);
+const pts=Array.from({length:40},()=>({x:Math.random()*c.width,y:Math.random()*c.height,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*2+.5,o:Math.random()*.15+.03}));
+function dr(){cx.clearRect(0,0,c.width,c.height);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=c.width;if(p.x>c.width)p.x=0;if(p.y<0)p.y=c.height;if(p.y>c.height)p.y=0;cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);cx.fillStyle=`rgba(0,146,70,${p.o})`;cx.fill()});requestAnimationFrame(dr)}dr();
+</script>
+<script src="lang.js"></script>
+</body>
+</html>

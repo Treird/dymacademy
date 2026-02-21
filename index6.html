@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca Digital | D&amp;M Academy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy:#002868;--navy-mid:#1A3D9A;--red:#C8102E;--green:#009246;
+            --cream:#F7F8FC;--dark-bg:#071540;--txt:#111827;--txt-l:#6B7280;
+            --gold:#E5A812;--shadow:0 16px 40px -8px rgba(0,0,0,.12);
+        }
+        *,::before,::after{margin:0;padding:0;box-sizing:border-box;font-family:'Outfit',sans-serif}
+        html{scroll-behavior:smooth}body{background:var(--cream);color:var(--txt);overflow-x:hidden}
+        #globalCanvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+        .flag-stripe,.lib-hero,.lib-content,footer{position:relative;z-index:1}
+        .reveal{opacity:0;transform:translateY(30px);transition:opacity .65s ease,transform .65s ease}
+        .reveal.visible{opacity:1;transform:translateY(0)}
+        .flag-stripe{height:5px;background:linear-gradient(to right,var(--red) 0% 33.3%,white 33.3% 66.6%,var(--green) 66.6% 100%)}
+
+        /* ══════ HEADER ══════ */
+        header{background:rgba(255,255,255,.97);backdrop-filter:blur(14px);border-bottom:1px solid rgba(0,40,104,.1);padding:.8rem 0;position:sticky;top:0;z-index:1000;transition:box-shadow .3s}
+        header.scrolled{box-shadow:0 4px 24px rgba(0,40,104,.12)}
+        nav{max-width:1400px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:0 2rem}
+        .logo{font-size:1.75rem;font-weight:900;color:var(--dark-bg);display:flex;align-items:center;gap:14px;text-decoration:none}
+        .logo-img{height:100px;width:auto;border-radius:14px;object-fit:contain;transition:all .4s cubic-bezier(.25,.46,.45,.94);filter:drop-shadow(0 4px 16px rgba(0,40,104,.45)) drop-shadow(0 1px 3px rgba(0,0,0,.2));animation:logoFloat 4s ease-in-out infinite,logoShine 6s ease-in-out infinite}
+.logo-img:hover{transform:scale(1.08) rotate(-2deg);filter:drop-shadow(0 8px 28px rgba(0,40,104,.6)) drop-shadow(0 2px 6px rgba(200,16,46,.3))}
+.logo-brand{display:flex;flex-direction:column;line-height:1.1;position:relative;padding-bottom:10px}
+.logo-brand::after{content:'';position:absolute;bottom:4px;left:0;width:100%;height:3px;border-radius:3px;background:linear-gradient(to right,#009246 33%,#fff 33% 66%,#CE2B37 66%)}
+.logo-brand::before{content:'';position:absolute;bottom:0;left:0;width:100%;height:3px;border-radius:3px;background:linear-gradient(to right,#D91023 33%,#fff 33% 66%,#D91023 66%)}
+.logo-brand .brand-dm{font-size:1.6rem;font-weight:900;color:var(--navy);letter-spacing:1px}
+.logo-brand .brand-academy{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:3.5px;color:var(--text-light)}
+header.scrolled .logo-brand .brand-dm{font-size:1.2rem}
+header.scrolled .logo-brand .brand-academy{font-size:.6rem;letter-spacing:2.5px}
+@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes logoShine{0%,100%{filter:drop-shadow(0 4px 16px rgba(0,40,104,.45)) drop-shadow(0 1px 3px rgba(0,0,0,.2))}50%{filter:drop-shadow(0 4px 20px rgba(0,40,104,.55)) drop-shadow(0 2px 8px rgba(229,168,18,.25))}}
+header.scrolled .logo-img{height:74px;animation:none}
+        .nav-links{display:flex;gap:.3rem;list-style:none;align-items:center}
+        .nav-links>li{position:relative;padding-bottom:12px;margin-bottom:-12px}
+        .nav-links>li>a{color:var(--txt);text-decoration:none;font-weight:600;font-size:.9rem;transition:color .25s;padding:.6rem .85rem;display:flex;align-items:center;gap:5px;border-radius:8px}
+        .nav-links>li>a:visited{color:var(--txt)} .nav-links>li>a:hover{color:var(--navy);background:rgba(0,40,104,.04)}
+        .nav-links>li>a .arrow{font-size:.55rem;transition:transform .3s;opacity:.5;color:inherit}
+        .nav-links>li:hover>a .arrow{transform:rotate(180deg);opacity:1}
+        .nav-link-active{color:var(--red)!important;font-weight:800!important}
+        .nav-dropdown{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(8px);background:white;border-radius:16px;padding:1rem;box-shadow:0 20px 50px rgba(0,40,104,.18);border:1px solid rgba(0,40,104,.08);min-width:260px;opacity:0;visibility:hidden;transition:all .3s cubic-bezier(.165,.84,.44,1)}
+        .nav-links>li:hover .nav-dropdown{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+        .nav-dropdown::before{content:'';position:absolute;top:-14px;left:0;right:0;height:14px}
+        .nav-dropdown::after{content:'';position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:16px;height:8px;background:white;clip-path:polygon(50% 0%,0% 100%,100% 100%)}
+        .dd-item{display:flex;align-items:center;gap:12px;padding:.7rem 1rem;border-radius:10px;text-decoration:none;color:var(--txt);transition:all .2s;font-size:.88rem;font-weight:600}
+        .dd-item:hover{background:rgba(0,40,104,.06);transform:translateX(4px)}
+        .dd-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+        .dd-item>div{display:flex;flex-direction:column} .dd-item>div span{display:block;font-size:.7rem;color:var(--txt-l);font-weight:500;margin-top:2px}
+        .dd-divider{height:1px;background:#f0f2f8;margin:.5rem .5rem}
+        .nav-dropdown.wide{min-width:520px;display:grid;grid-template-columns:1fr 1fr}
+        .nav-dropdown.wide .dd-divider{grid-column:1/-1}
+        .nav-dropdown.wide .dd-header{grid-column:1/-1;padding:.3rem 1rem .1rem;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--txt-l)}
+        .nav-dropdown.mega{min-width:720px;display:grid;grid-template-columns:1fr 1fr 1fr;padding:.8rem}
+        .nav-dropdown.mega .dd-divider{grid-column:1/-1}
+        .nav-dropdown.mega .dd-header{grid-column:1/-1;padding:.3rem .8rem .1rem;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--txt-l)}
+        .nav-dropdown.mega .dd-item{padding:.5rem .8rem;font-size:.82rem;gap:8px}
+        .nav-dropdown.mega .dd-icon{width:30px;height:30px;border-radius:8px;font-size:.95rem}
+        .nav-dropdown.mega .dd-item>div span{font-size:.65rem}
+        .nav-btns{display:flex;align-items:center;gap:.6rem}
+        .btn-portal{background:var(--btn-grad);color:white;padding:.6rem 1.3rem;border-radius:50px;font-weight:700;font-size:.85rem;text-decoration:none;border:none;cursor:pointer;transition:all .3s;display:inline-flex;align-items:center;gap:6px}
+        .btn-portal:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,40,104,.35)}
+        .btn-inscribete{background:linear-gradient(135deg,var(--red),#E84060,#FF6B6B);color:white;padding:.7rem 1.6rem;border-radius:50px;font-weight:800;font-size:.9rem;text-decoration:none;border:none;cursor:pointer;box-shadow:0 4px 18px rgba(200,16,46,.4);transition:all .3s;display:inline-flex;align-items:center;gap:8px;position:relative;overflow:hidden;animation:ctaPulse 2.5s ease-in-out infinite}
+        .btn-inscribete:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 10px 32px rgba(200,16,46,.55)}
+        @keyframes ctaPulse{0%,100%{box-shadow:0 4px 18px rgba(200,16,46,.4)}50%{box-shadow:0 4px 28px rgba(200,16,46,.65),0 0 0 6px rgba(200,16,46,.12)}}
+        .btn-inscribete::before{content:'';position:absolute;top:0;left:-80%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);transform:skewX(-20deg);animation:btnShine 3s ease-in-out infinite}
+        @keyframes btnShine{0%{left:-80%}100%{left:130%}}
+        .btn-inscribete .pulse-dot{width:8px;height:8px;border-radius:50%;background:white;animation:pulseDot 1.5s infinite}
+        @keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.6)}}
+        .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;z-index:1001}
+        .hamburger span{width:26px;height:3px;background:var(--dark-bg);border-radius:2px;transition:all .35s;display:block}
+        .hamburger.open span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+        .hamburger.open span:nth-child(2){opacity:0}
+        .hamburger.open span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+        .mobile-menu{display:none;position:fixed;inset:0;z-index:999;background:rgba(7,21,64,.97);backdrop-filter:blur(14px);flex-direction:column;align-items:center;justify-content:center;gap:2.5rem}
+        .mobile-menu.open{display:flex;animation:mfade .35s ease}
+        @keyframes mfade{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+        .mobile-menu a{color:white;text-decoration:none;font-size:2rem;font-weight:900;transition:color .25s}
+        .mobile-menu a:hover{color:var(--gold)}
+
+        /* ══════ HERO ══════ */
+        .lib-hero{background:linear-gradient(135deg,#071540 0%,#0D2260 55%,#12306B 100%);color:white;padding:5rem 2rem 8rem;text-align:center;position:relative;overflow:hidden}
+        .lib-hero::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 70%,rgba(229,168,18,.2) 0%,transparent 50%),radial-gradient(ellipse at 70% 30%,rgba(0,146,70,.18) 0%,transparent 50%)}
+        .lib-hero-inner{max-width:800px;margin:0 auto;position:relative;z-index:2}
+        .lib-hero .tag{display:inline-block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.9);font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;padding:6px 18px;border-radius:30px;margin-bottom:1.5rem}
+        .lib-hero h1{font-size:3.5rem;font-weight:900;line-height:1.08;margin-bottom:1rem}
+        .lib-hero h1 em{font-style:normal;background:linear-gradient(135deg,var(--gold),#FFD770);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .lib-hero p{font-size:1.1rem;opacity:.75;line-height:1.7;max-width:620px;margin:0 auto 2rem}
+        .hero-stats{display:flex;justify-content:center;gap:2.5rem;flex-wrap:wrap}
+        .hero-stat{text-align:center}
+        .hero-stat strong{display:block;font-size:2rem;font-weight:900;color:var(--gold)}
+        .hero-stat span{font-size:.78rem;opacity:.6;text-transform:uppercase;letter-spacing:1px}
+        .wave{height:5rem;background:var(--cream);clip-path:ellipse(55% 100% at 50% 100%);margin-top:-4.5rem;position:relative;z-index:2}
+
+        /* ══════ CONTENT ══════ */
+        .lib-content{max-width:1400px;margin:0 auto;padding:2rem 2rem 5rem}
+
+        /* SEARCH & FILTER BAR */
+        .filter-bar{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-bottom:2.5rem;background:white;border-radius:16px;padding:1rem 1.5rem;box-shadow:var(--shadow);border:1.5px solid rgba(0,0,0,.04)}
+        .search-box{flex:1;min-width:220px;position:relative}
+        .search-box input{width:100%;padding:.85rem 1rem .85rem 3rem;border:2px solid #e5e9f2;border-radius:12px;font-size:.92rem;font-family:'Outfit',sans-serif;color:var(--txt);background:var(--cream);transition:all .3s;outline:none}
+        .search-box input:focus{border-color:var(--navy);background:white;box-shadow:0 0 0 4px rgba(0,40,104,.08)}
+        .search-box::before{content:'🔍';position:absolute;left:1rem;top:50%;transform:translateY(-50%);font-size:1.1rem;pointer-events:none}
+        .filter-tabs{display:flex;gap:.5rem}
+        .filter-tab{padding:.6rem 1.4rem;border-radius:10px;font-weight:700;font-size:.85rem;cursor:pointer;border:2px solid #e0e4f0;background:white;color:var(--txt);transition:all .3s}
+        .filter-tab:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+        .filter-tab.active{color:white;border-color:transparent}
+        .filter-tab.active[data-filter="all"]{background:var(--dark-bg)}
+        .filter-tab.active[data-filter="primaria"]{background:linear-gradient(135deg,var(--green),#00B856)}
+        .filter-tab.active[data-filter="secundaria"]{background:linear-gradient(135deg,var(--navy),var(--navy-mid))}
+
+        /* LEVEL SECTION */
+        .level-section{margin-bottom:3rem}
+        .level-title{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem;padding-bottom:.8rem;border-bottom:2px solid #eef0f8}
+        .level-pill{padding:.45rem 1.2rem;border-radius:10px;font-weight:800;font-size:.82rem;color:white;display:inline-flex;align-items:center;gap:6px}
+        .level-pill.pri{background:linear-gradient(135deg,var(--green),#00B856);box-shadow:0 4px 12px rgba(0,146,70,.25)}
+        .level-pill.sec{background:linear-gradient(135deg,var(--navy),var(--navy-mid));box-shadow:0 4px 12px rgba(0,40,104,.25)}
+        .level-title h2{font-size:1.5rem;font-weight:900;color:var(--dark-bg)}
+        .level-title .count{margin-left:auto;font-size:.82rem;color:var(--txt-l);font-weight:600;background:rgba(0,0,0,.04);padding:4px 14px;border-radius:20px}
+
+        /* BOOK GRID */
+        .book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5rem}
+        .book-card{background:white;border-radius:20px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.06);border:1.5px solid rgba(0,0,0,.04);transition:all .35s;cursor:pointer;text-decoration:none;color:inherit;display:flex;flex-direction:column}
+        .book-card:hover{transform:translateY(-8px);box-shadow:0 20px 50px rgba(0,40,104,.14)}
+        .book-cover{height:180px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+        .book-cover-bg{position:absolute;inset:0;opacity:.15}
+        .book-icon{font-size:4rem;position:relative;z-index:2;filter:drop-shadow(0 4px 8px rgba(0,0,0,.1));transition:transform .3s}
+        .book-card:hover .book-icon{transform:scale(1.15) rotate(-3deg)}
+        .book-badge{position:absolute;top:12px;right:12px;z-index:3;padding:4px 10px;border-radius:8px;font-size:.68rem;font-weight:800;color:white;text-transform:uppercase;letter-spacing:.5px}
+        .book-new{background:var(--red)}
+        .book-popular{background:var(--gold)}
+        .book-free{background:var(--green)}
+        .book-body{padding:1.4rem;flex:1;display:flex;flex-direction:column}
+        .book-subject{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:.4rem;display:flex;align-items:center;gap:6px}
+        .book-body h3{font-size:1.05rem;font-weight:800;color:var(--dark-bg);margin-bottom:.4rem;line-height:1.3}
+        .book-body .author{font-size:.8rem;color:var(--txt-l);margin-bottom:.6rem}
+        .book-body p{font-size:.82rem;color:var(--txt-l);line-height:1.55;flex:1}
+        .book-footer{padding:.8rem 1.4rem;border-top:1px solid #f0f2f8;display:flex;align-items:center;justify-content:space-between}
+        .book-meta{display:flex;gap:.8rem;font-size:.75rem;color:var(--txt-l);font-weight:600}
+        .book-meta span{display:flex;align-items:center;gap:3px}
+        .book-btn{padding:.5rem 1rem;border-radius:8px;font-size:.78rem;font-weight:800;color:white;border:none;cursor:pointer;transition:all .25s;display:flex;align-items:center;gap:4px}
+        .book-btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+        .book-btn.pri{background:var(--green)}
+        .book-btn.sec{background:var(--navy)}
+
+        /* NO RESULTS */
+        .no-results{display:none;text-align:center;padding:4rem 2rem}
+        .no-results.show{display:block}
+        .no-results-icon{font-size:4rem;margin-bottom:1rem}
+        .no-results h3{font-size:1.4rem;font-weight:800;color:var(--dark-bg);margin-bottom:.5rem}
+        .no-results p{color:var(--txt-l)}
+
+        /* ══════ FOOTER ══════ */
+        footer{background:var(--dark-bg);color:white;text-align:center;padding:2.5rem;font-size:.85rem;border-top:1px solid rgba(255,255,255,.06)}
+        footer a{color:#7B9FE8;text-decoration:none;font-weight:700}footer a:hover{color:white}
+
+        /* ══════ RESPONSIVE ══════ */
+        @media(max-width:900px){
+            .nav-links{display:none}.btn-inscribete.desktop-only,.btn-portal.desktop-only{display:none}.hamburger{display:flex}
+            .lib-hero h1{font-size:2.6rem}
+            .book-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+        }
+        @media(max-width:600px){
+            nav{padding:0 1.2rem}.lib-hero{padding:4rem 1.2rem 7rem}.lib-hero h1{font-size:2.1rem}
+            .lib-content{padding:2rem 1.2rem 4rem}.filter-bar{flex-direction:column}
+            .filter-tabs{width:100%;justify-content:center}.hero-stats{gap:1.5rem}
+            .book-grid{grid-template-columns:1fr}
+        }
+    
+        /* Language Toggle */
+        .lang-switch{display:flex;align-items:center;gap:3px;margin-right:.5rem;}
+        .lang-btn{width:32px;height:24px;border-radius:6px;border:2px solid #e5e9f2;background:white;cursor:pointer;font-size:.7rem;font-weight:800;color:var(--txt-l);transition:all .25s;padding:0;display:flex;align-items:center;justify-content:center;}
+        .lang-btn:hover{border-color:var(--navy);color:var(--navy);}
+        .lang-btn.active{border-color:var(--navy);background:var(--navy);color:white;}
+    </style>
+</head>
+<body data-page="index6">
+<canvas id="globalCanvas"></canvas>
+<div class="flag-stripe"></div>
+
+<!-- ══════ HEADER ══════ -->
+<header id="mainHdr">
+    <nav>
+        <a href="index.html" class="logo"><img src="logo.png" alt="D&amp;M Academy" class="logo-img"><div class="logo-brand"><span class="brand-dm">D&amp;M</span><span class="brand-academy">Academy</span></div></a>
+        <ul class="nav-links">
+            <li><a href="index.html">Inicio</a></li>
+            <!-- ACADEMIA dropdown -->
+            <li>
+                <a href="index.html#nosotros">Academia <span class="arrow">▼</span></a>
+                <div class="nav-dropdown">
+                    <a href="index.html#nosotros" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">🏫</span><div>Sobre Nosotros<span>Misión, visión y metas</span></div></a>
+                    <a href="index.html#testimonios" class="dd-item"><span class="dd-icon" style="background:rgba(229,168,18,.1);">⭐</span><div>Testimonios<span>Lo que dicen las familias</span></div></a>
+                    <a href="index4.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">🏅</span><div>Certificaciones<span>Academia &amp; Italia</span></div></a>
+                    <a href="index4.html#promos" class="dd-item"><span class="dd-icon" style="background:rgba(229,168,18,.1);">🏷️</span><div>Promociones<span>Descuentos y ofertas</span></div></a>
+                    <div class="dd-divider"></div>
+                    <a href="index8.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">📗</span><div>Programa Primaria<span>Metodología, docentes y beneficios</span></div></a>
+                    <a href="index9.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">📘</span><div>Programa Secundaria<span>Metodología, docentes y beneficios</span></div></a>
+                    <div class="dd-divider"></div>
+                    <a href="index.html#horarios" class="dd-item"><span class="dd-icon" style="background:rgba(200,16,46,.08);">📅</span><div>Horarios 2026<span>Agenda semanal completa</span></div></a>
+                </div>
+            </li>
+            <!-- CURSOS mega dropdown -->
+            <li>
+                <a href="index2.html">Cursos <span class="arrow">▼</span></a>
+                <div class="nav-dropdown mega">
+                    <span class="dd-header">📗 Primaria</span>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">➕</span><div>Matemática<span>Aritmética y geometría</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">🇬🇧</span><div>Inglés Básico<span>Metodología inmersiva</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">🇮🇹</span><div>Italiano Básico<span>Cultura italiana</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(123,63,190,.08);">📖</span><div>Comprensión Lectora<span>Lectura y análisis</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(229,168,18,.1);">🤖</span><div>Robótica<span>LEGO WeDo &amp; Arduino</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(229,168,18,.1);">🎨</span><div>Arte<span>Dibujo, pintura y más</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,119,182,.08);">💻</span><div>Informática<span>Ofimática y Scratch</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(139,105,20,.08);">🏛️</span><div>Historia Universal<span>Civilizaciones y más</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(107,33,168,.08);">✝️</span><div>Religión<span>Valores y fe</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(21,101,192,.08);">✍️</span><div>Caligrafía y Ortografía<span>Escritura y reglas</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(198,40,40,.08);">🎤</span><div>Oratoria<span>Expresión oral</span></div></a>
+                    <div class="dd-divider"></div>
+                    <span class="dd-header">📘 Secundaria</span>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(29,59,168,.08);">🔣</span><div>Álgebra<span>Ecuaciones y polinomios</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(124,58,237,.08);">📏</span><div>Trigonometría<span>Razones y funciones</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(180,83,9,.08);">📐</span><div>Geometría<span>Plana y del espacio</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(200,16,46,.08);">⚛️</span><div>Física<span>Mecánica y ondas</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(14,124,97,.08);">🧪</span><div>Química General<span>Estequiometría y lab</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">🇮🇹</span><div>Italiano A1–B2<span>Preparación CILS</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(27,94,32,.08);">🇬🇧</span><div>Inglés A1–B2<span>Certificaciones Cambridge</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(123,63,190,.08);">📚</span><div>Literatura<span>Universal y peruana</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(139,105,20,.08);">🏛️</span><div>Historia Universal<span>Contemporánea</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(220,38,38,.08);">✍️</span><div>Comprensión y Redacción<span>Razonamiento verbal</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(13,71,161,.08);">💻</span><div>Programación<span>HTML, CSS, JS &amp; Python</span></div></a>
+                </div>
+            </li>
+            <!-- BIBLIOTECA dropdown -->
+            <li>
+                <a href="index6.html" class="nav-link-active">Biblioteca <span class="arrow">▼</span></a>
+                <div class="nav-dropdown">
+                    <a href="index6.html#primaria" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">📗</span><div>Primaria<span>Libros para 1° a 6° grado</span></div></a>
+                    <a href="index6.html#secundaria" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">📘</span><div>Secundaria<span>Textos de 1° a 5° año</span></div></a>
+                </div>
+            </li>
+            <!-- RECURSOS dropdown -->
+            <li>
+                <a href="javascript:void(0)">Recursos <span class="arrow">▼</span></a>
+                <div class="nav-dropdown">
+                    <a href="index3.html" class="dd-item"><span class="dd-icon" style="background:rgba(200,16,46,.08);">📋</span><div>Tareas<span>Panel de seguimiento</span></div></a>
+                    <div class="dd-divider"></div>
+                    <a href="index.html#contacto" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">📞</span><div>Contacto<span>WhatsApp &amp; Email</span></div></a>
+                </div>
+            </li>
+        </ul>
+        <div class="lang-switch"><button class="lang-btn active" data-l="es" onclick="setLang('es')">ES</button><button class="lang-btn" data-l="en" onclick="setLang('en')">EN</button><button class="lang-btn" data-l="it" onclick="setLang('it')">IT</button></div>
+        <div class="nav-btns"><a href="index7.html" class="btn-portal desktop-only">🔐 Portal</a><a href="index5.html" class="btn-inscribete desktop-only"><span class="pulse-dot"></span> Inscríbete</a></div>
+        <div class="hamburger" id="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+    </nav>
+</header>
+<div class="mobile-menu" id="mobileMenu">
+    <a href="index.html" onclick="closeMenu()">Inicio</a>
+    <a href="index.html#nosotros" onclick="closeMenu()">Academia</a>
+    <a href="index2.html" onclick="closeMenu()">📚 Cursos</a>
+    <a href="index6.html" onclick="closeMenu()" style="color:var(--gold);">📖 Biblioteca</a>
+    <a href="index3.html" onclick="closeMenu()">📋 Tareas</a>
+    <a href="index4.html" onclick="closeMenu()">🏅 Certificaciones</a>
+    <a href="index7.html" onclick="closeMenu()" style="color:#E5A812;">🔐 Portal D&amp;M</a>
+    <a href="index5.html" onclick="closeMenu()">🚀 Inscríbete</a>
+</div>
+
+<!-- ══════ HERO ══════ -->
+<section class="lib-hero">
+    <div class="lib-hero-inner reveal">
+        <span class="tag">📖 Biblioteca Digital 2026</span>
+        <h1 data-i18n="h_lib_title">Nuestra <em>Biblioteca</em></h1>
+        <p>Accede a los textos y materiales de estudio de todos los cursos. Recursos seleccionados por nuestros docentes para complementar tu aprendizaje.</p>
+        <div class="hero-stats">
+            <div class="hero-stat"><strong>40+</strong><span>Libros</span></div>
+            <div class="hero-stat"><strong>19</strong><span>Materias</span></div>
+            <div class="hero-stat"><strong>2</strong><span>Niveles</span></div>
+            <div class="hero-stat"><strong>100%</strong><span>Gratuitos</span></div>
+        </div>
+    </div>
+</section>
+<div class="wave"></div>
+
+<!-- ══════ CONTENT ══════ -->
+<div class="lib-content">
+
+    <!-- SEARCH & FILTER -->
+    <div class="filter-bar reveal">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Buscar por título, autor o materia..." oninput="filterBooks()">
+        </div>
+        <div class="filter-tabs">
+            <button class="filter-tab active" data-filter="all" onclick="setFilter('all',this)">📚 Todos</button>
+            <button class="filter-tab" data-filter="primaria" onclick="setFilter('primaria',this)">📗 Primaria</button>
+            <button class="filter-tab" data-filter="secundaria" onclick="setFilter('secundaria',this)">📘 Secundaria</button>
+        </div>
+    </div>
+
+    <!-- ═══ PRIMARIA ═══ -->
+    <div class="level-section" id="primaria" data-level="primaria">
+        <div class="level-title reveal">
+            <span class="level-pill pri">📗 Primaria</span>
+            <h2>Libros para Primaria</h2>
+            <span class="count" id="countPri">20 libros</span>
+        </div>
+        <div class="book-grid" id="gridPri"></div>
+    </div>
+
+    <!-- ═══ SECUNDARIA ═══ -->
+    <div class="level-section" id="secundaria" data-level="secundaria">
+        <div class="level-title reveal">
+            <span class="level-pill sec">📘 Secundaria</span>
+            <h2>Libros para Secundaria</h2>
+            <span class="count" id="countSec">20 libros</span>
+        </div>
+        <div class="book-grid" id="gridSec"></div>
+    </div>
+
+    <div class="no-results" id="noResults">
+        <div class="no-results-icon">🔍</div>
+        <h3>No se encontraron resultados</h3>
+        <p>Intenta con otro término de búsqueda o cambia el filtro.</p>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <p>© 2026 D&amp;M Academy — Biblioteca Digital &nbsp;|&nbsp; <a href="index.html">← Volver al Inicio</a> &nbsp;|&nbsp; Perú 🇵🇪 · Italia 🇮🇹 · USA 🇺🇸</p>
+</footer>
+
+<script>
+/* ══════ BOOK DATA ══════ */
+const books = [
+/* ─── PRIMARIA: MATEMÁTICA ─── */
+{level:'primaria',subject:'Matemática',subjectColor:'#C8102E',icon:'📐',title:'Matemática para Primaria: Aritmética y Geometría',author:'Prof. Carlos Mendoza',desc:'Texto base con ejercicios de operaciones básicas, fracciones, geometría plana y resolución de problemas para 3° a 6° grado.',pages:248,badge:'popular',url:'https://archive.org/details/matematica-primaria'},
+{level:'primaria',subject:'Matemática',subjectColor:'#C8102E',icon:'🔢',title:'Cuaderno de Problemas Matemáticos',author:'D&M Academy',desc:'500 problemas organizados por dificultad: razonamiento lógico, operaciones combinadas, fracciones y decimales.',pages:180,badge:'free',url:'https://archive.org/details/cuaderno-problemas-matematicas'},
+{level:'primaria',subject:'Matemática',subjectColor:'#C8102E',icon:'📊',title:'Razonamiento Matemático Infantil',author:'María Elena Torres',desc:'Desarrollo del pensamiento lógico-matemático mediante juegos, acertijos y desafíos visuales para 1° a 4° grado.',pages:156,badge:'new',url:'https://archive.org/details/razonamiento-matematico-infantil'},
+
+/* ─── PRIMARIA: INGLÉS BÁSICO ─── */
+{level:'primaria',subject:'Inglés Básico',subjectColor:'#009246',icon:'🇬🇧',title:'My First English Book',author:'Lic. Alessandra Rossi',desc:'Vocabulario esencial, saludos, colores, números, familia y rutinas con actividades lúdicas e ilustraciones.',pages:192,badge:'popular',url:'https://archive.org/details/my-first-english-book'},
+{level:'primaria',subject:'Inglés Básico',subjectColor:'#009246',icon:'📖',title:'English Stories for Kids',author:'Cambridge University Press',desc:'Colección de 30 cuentos cortos en inglés con vocabulario graduado, ilustraciones y actividades de comprensión.',pages:144,badge:'free',url:'https://archive.org/details/english-stories-kids'},
+
+/* ─── PRIMARIA: ITALIANO BÁSICO ─── */
+{level:'primaria',subject:'Italiano Básico',subjectColor:'#009246',icon:'🇮🇹',title:'Ciao, Italia! — Italiano per Bambini',author:'Prof. Marco Bianchi',desc:'Primer contacto con el italiano: saluti, colori, numeri, famiglia y cultura italiana con juegos y canciones.',pages:168,badge:'new',url:'https://archive.org/details/italiano-bambini'},
+{level:'primaria',subject:'Italiano Básico',subjectColor:'#009246',icon:'🍕',title:'Piccolo Dizionario Illustrato',author:'Edizioni D&M',desc:'Diccionario visual italiano-español con más de 1,000 palabras organizadas por temas cotidianos.',pages:120,badge:'free',url:'https://archive.org/details/dizionario-illustrato-bambini'},
+
+/* ─── PRIMARIA: COMPRENSIÓN LECTORA ─── */
+{level:'primaria',subject:'Comprensión Lectora',subjectColor:'#7B3FBE',icon:'📚',title:'Lecturas Comprensivas para Primaria',author:'Prof. Sandra Huamán',desc:'Textos narrativos, informativos y poéticos con preguntas de comprensión literal, inferencial y crítica.',pages:220,badge:'popular',url:'https://archive.org/details/lecturas-comprensivas-primaria'},
+{level:'primaria',subject:'Comprensión Lectora',subjectColor:'#7B3FBE',icon:'✍️',title:'Taller de Escritura Creativa Infantil',author:'Ana García López',desc:'Guía paso a paso para crear cuentos, poemas y descripciones. Incluye plantillas y ejercicios de imaginación.',pages:140,badge:'free',url:'https://archive.org/details/escritura-creativa-infantil'},
+
+/* ─── PRIMARIA: ARTE ─── */
+{level:'primaria',subject:'Arte',subjectColor:'#E5A812',icon:'🎨',title:'Arte y Creatividad para Niños',author:'Lic. Valentina Torres',desc:'Técnicas de dibujo, pintura, collage y modelado. Historia del arte adaptada para primaria con proyectos prácticos.',pages:176,badge:'',url:'https://archive.org/details/arte-creatividad-ninos'},
+
+/* ─── PRIMARIA: INFORMÁTICA ─── */
+{level:'primaria',subject:'Informática',subjectColor:'#0077B6',icon:'💻',title:'Mi Primera Computadora',author:'Ing. Diego Salazar',desc:'Partes de la computadora, sistema operativo, Word, PowerPoint, Excel básico e internet seguro para niños.',pages:164,badge:'',url:'https://archive.org/details/mi-primera-computadora'},
+{level:'primaria',subject:'Informática',subjectColor:'#0077B6',icon:'🐱',title:'Programación con Scratch',author:'MIT Media Lab / D&M',desc:'Aprende a programar creando animaciones, historias interactivas y videojuegos con Scratch 3.0.',pages:132,badge:'new',url:'https://archive.org/details/programacion-scratch-ninos'},
+
+/* ─── PRIMARIA: ROBÓTICA ─── */
+{level:'primaria',subject:'Robótica',subjectColor:'#E5A812',icon:'🤖',title:'Robótica Educativa: LEGO WeDo 2.0',author:'Ing. Roberto Sánchez',desc:'Construcción de robots con LEGO WeDo, programación por bloques, sensores y motores. 16 proyectos guiados.',pages:148,badge:'popular',url:'https://archive.org/details/robotica-lego-wedo'},
+
+/* ─── PRIMARIA: HISTORIA ─── */
+{level:'primaria',subject:'Historia Universal',subjectColor:'#8B6914',icon:'🏛️',title:'Viaje por la Historia Universal',author:'Prof. Luis Fernández',desc:'De la prehistoria al mundo moderno: civilizaciones antiguas, edad media, descubrimientos e independencias americanas.',pages:212,badge:'',url:'https://archive.org/details/historia-universal-primaria'},
+
+/* ─── PRIMARIA: RELIGIÓN ─── */
+{level:'primaria',subject:'Religión',subjectColor:'#6B21A8',icon:'✝️',title:'Valores y Fe para Niños',author:'D&M Academy',desc:'Enseñanzas bíblicas, valores humanos, vida de Jesús, oración y respeto interreligioso. Actividades reflexivas.',pages:128,badge:'free',url:'https://archive.org/details/valores-fe-ninos'},
+
+/* ─── PRIMARIA: CIENCIAS ─── */
+{level:'primaria',subject:'Ciencias Naturales',subjectColor:'#16A34A',icon:'🌿',title:'Ciencia y Naturaleza para Curiosos',author:'Dra. Patricia Vega',desc:'El cuerpo humano, animales, plantas, ecosistemas, el agua y los estados de la materia con experimentos caseros.',pages:196,badge:'',url:'https://archive.org/details/ciencia-naturaleza-ninos'},
+{level:'primaria',subject:'Ciencias Naturales',subjectColor:'#16A34A',icon:'🔬',title:'Mis Primeros Experimentos',author:'National Geographic Kids',desc:'50 experimentos fáciles y seguros para hacer en casa: volcanes, cristales, magnetismo y electricidad estática.',pages:108,badge:'popular',url:'https://archive.org/details/primeros-experimentos'},
+
+/* ─── PRIMARIA: PERSONAL SOCIAL ─── */
+{level:'primaria',subject:'Personal Social',subjectColor:'#DC2626',icon:'🌎',title:'Geografía del Perú para Niños',author:'Prof. Carmen Quispe',desc:'Regiones naturales, departamentos, recursos, cultura peruana y tradiciones. Mapas interactivos y actividades.',pages:184,badge:'',url:'https://archive.org/details/geografia-peru-ninos'},
+{level:'primaria',subject:'Personal Social',subjectColor:'#DC2626',icon:'🇵🇪',title:'Héroes y Heroínas del Perú',author:'D&M Academy',desc:'Biografías ilustradas de personajes históricos peruanos: Grau, Bolognesi, Micaela Bastidas, Chabuca Granda y más.',pages:96,badge:'new',url:'https://archive.org/details/heroes-heroinas-peru'},
+
+/* ═══════════════════════════ */
+/* ─── SECUNDARIA: ÁLGEBRA ─── */
+{level:'secundaria',subject:'Álgebra',subjectColor:'#1D3BA8',icon:'🔣',title:'Álgebra de Baldor',author:'Aurelio Baldor',desc:'El texto clásico de álgebra: desde expresiones algebraicas hasta ecuaciones de segundo grado, con miles de ejercicios.',pages:614,badge:'popular',url:'https://archive.org/details/algebra-de-baldor-2024'},
+{level:'secundaria',subject:'Álgebra',subjectColor:'#1D3BA8',icon:'📐',title:'Álgebra Preuniversitaria',author:'Prof. Jorge Chávez',desc:'Compendio de teoría y problemas tipo admisión UNI, UNMSM y PUCP: polinomios, factorización, matrices, logaritmos.',pages:420,badge:'',url:'https://archive.org/details/algebra-preuniversitaria'},
+
+/* ─── SECUNDARIA: TRIGONOMETRÍA ─── */
+{level:'secundaria',subject:'Trigonometría',subjectColor:'#7C3AED',icon:'📏',title:'Trigonometría: Teoría y Práctica',author:'Prof. Marco Arias',desc:'Razones trigonométricas, identidades, ecuaciones, resolución de triángulos y funciones. Enfoque preuniversitario.',pages:368,badge:'',url:'https://archive.org/details/trigonometria-teoria-practica'},
+
+/* ─── SECUNDARIA: GEOMETRÍA ─── */
+{level:'secundaria',subject:'Geometría',subjectColor:'#B45309',icon:'📐',title:'Geometría Plana y del Espacio',author:'Clemens, O\'Daffer & Cooney',desc:'Axiomas, postulados, congruencia, semejanza, áreas, volúmenes y geometría analítica. Nivel preuniversitario.',pages:486,badge:'popular',url:'https://archive.org/details/geometria-plana-espacio'},
+
+/* ─── SECUNDARIA: FÍSICA ─── */
+{level:'secundaria',subject:'Física',subjectColor:'#C8102E',icon:'⚛️',title:'Física General — Serway (Resumen)',author:'Serway & Jewett (adaptado)',desc:'Cinemática, dinámica, trabajo, energía, ondas, termodinámica y electromagnetismo con problemas resueltos.',pages:520,badge:'popular',url:'https://archive.org/details/fisica-serway-resumen'},
+{level:'secundaria',subject:'Física',subjectColor:'#C8102E',icon:'🚀',title:'Problemas de Física Preuniversitaria',author:'D&M Academy',desc:'800 problemas tipo admisión clasificados por tema y dificultad con soluciones detalladas paso a paso.',pages:340,badge:'new',url:'https://archive.org/details/problemas-fisica-preuniversitaria'},
+
+/* ─── SECUNDARIA: QUÍMICA ─── */
+{level:'secundaria',subject:'Química',subjectColor:'#0E7C61',icon:'🧪',title:'Química General — Chang (Resumen)',author:'Raymond Chang (adaptado)',desc:'Estructura atómica, tabla periódica, enlaces, reacciones, estequiometría, gases y soluciones. Nivel universitario.',pages:480,badge:'popular',url:'https://archive.org/details/quimica-general-chang'},
+{level:'secundaria',subject:'Química',subjectColor:'#0E7C61',icon:'⚗️',title:'Nomenclatura Química Inorgánica',author:'Prof. Daniela Ramos',desc:'Guía completa de nomenclatura IUPAC, tradicional y Stock. Óxidos, hidróxidos, ácidos, sales con ejercicios.',pages:156,badge:'free',url:'https://archive.org/details/nomenclatura-quimica-inorganica'},
+
+/* ─── SECUNDARIA: ITALIANO A1–B2 ─── */
+{level:'secundaria',subject:'Italiano A1–B2',subjectColor:'#009246',icon:'🇮🇹',title:'Nuovo Espresso 1 — Corso di Italiano A1/A2',author:'Alma Edizioni',desc:'Manual integral para niveles A1 y A2: grammatica, lessico, ascolto, conversazione y cultura italiana.',pages:264,badge:'popular',url:'https://archive.org/details/nuovo-espresso-italiano'},
+{level:'secundaria',subject:'Italiano A1–B2',subjectColor:'#009246',icon:'📝',title:'Grammatica Italiana per Stranieri B1/B2',author:'Prof. Marco Bianchi',desc:'Congiuntivo, condizionale, passato remoto, discorso indiretto. Preparación CILS con ejercicios y audio.',pages:312,badge:'',url:'https://archive.org/details/grammatica-italiana-stranieri'},
+
+/* ─── SECUNDARIA: INGLÉS A1–B2 ─── */
+{level:'secundaria',subject:'Inglés A1–B2',subjectColor:'#1B5E20',icon:'🇬🇧',title:'English Grammar in Use — Murphy',author:'Raymond Murphy (Cambridge)',desc:'La gramática inglesa más completa: Present, Past, Future, Conditionals, Passive, Modals. Nivel A2 a B2.',pages:380,badge:'popular',url:'https://archive.org/details/english-grammar-in-use'},
+{level:'secundaria',subject:'Inglés A1–B2',subjectColor:'#1B5E20',icon:'📝',title:'Cambridge PET/FCE Practice Tests',author:'Cambridge Assessment',desc:'Simulacros completos de exámenes PET y FCE: Reading, Writing, Listening y Speaking con claves de respuesta.',pages:224,badge:'new',url:'https://archive.org/details/cambridge-pet-fce-practice'},
+
+/* ─── SECUNDARIA: LITERATURA ─── */
+{level:'secundaria',subject:'Literatura',subjectColor:'#7B3FBE',icon:'📖',title:'Historia de la Literatura Universal',author:'Prof. Ana González',desc:'De la épica griega al boom latinoamericano: autores, obras, movimientos literarios y análisis crítico.',pages:396,badge:'',url:'https://archive.org/details/historia-literatura-universal'},
+{level:'secundaria',subject:'Literatura',subjectColor:'#7B3FBE',icon:'✒️',title:'Antología de Cuentos Peruanos',author:'Varios autores',desc:'Selección de Ribeyro, Arguedas, Bryce Echenique, Vargas Llosa y nuevos narradores. Con guías de análisis.',pages:280,badge:'popular',url:'https://archive.org/details/antologia-cuentos-peruanos'},
+
+/* ─── SECUNDARIA: HISTORIA ─── */
+{level:'secundaria',subject:'Historia Universal',subjectColor:'#8B6914',icon:'🏛️',title:'Historia Universal Contemporánea',author:'Prof. Luis Fernández',desc:'Revolución Francesa, guerras mundiales, Guerra Fría, globalización y el siglo XXI. Con líneas de tiempo.',pages:440,badge:'',url:'https://archive.org/details/historia-universal-contemporanea'},
+{level:'secundaria',subject:'Historia Universal',subjectColor:'#8B6914',icon:'🇵🇪',title:'Historia del Perú: Colonia a República',author:'Prof. José Tamayo',desc:'Virreinato, independencia, guerras, reformas, conflicto armado y Perú contemporáneo. Análisis crítico.',pages:376,badge:'',url:'https://archive.org/details/historia-peru-colonia-republica'},
+
+/* ─── SECUNDARIA: COMP Y REDACCIÓN ─── */
+{level:'secundaria',subject:'Comprensión y Redacción',subjectColor:'#DC2626',icon:'📝',title:'Razonamiento Verbal Preuniversitario',author:'D&M Academy',desc:'Analogías, sinónimos, antónimos, oraciones incompletas, comprensión de textos tipo admisión. 1,200 ejercicios.',pages:320,badge:'new',url:'https://archive.org/details/razonamiento-verbal-preuniversitario'},
+{level:'secundaria',subject:'Comprensión y Redacción',subjectColor:'#DC2626',icon:'✍️',title:'Taller de Redacción Académica',author:'Prof. Carmen Vega',desc:'Ensayo argumentativo, texto expositivo, reseña y monografía. Normas APA, cohesión textual y vocabulario.',pages:196,badge:'free',url:'https://archive.org/details/taller-redaccion-academica'}
+];
+
+/* ══════ RENDER ══════ */
+let currentFilter = 'all';
+function renderBooks(){
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const grids = {primaria: document.getElementById('gridPri'), secundaria: document.getElementById('gridSec')};
+    grids.primaria.innerHTML = ''; grids.secundaria.innerHTML = '';
+    let counts = {primaria:0, secundaria:0};
+
+    books.forEach(b => {
+        if(currentFilter !== 'all' && b.level !== currentFilter) return;
+        const search = (b.title + b.author + b.subject + b.desc).toLowerCase();
+        if(q && !search.includes(q)) return;
+        counts[b.level]++;
+        const badgeHTML = b.badge === 'new' ? '<span class="book-badge book-new">Nuevo</span>'
+            : b.badge === 'popular' ? '<span class="book-badge book-popular">Popular</span>'
+            : b.badge === 'free' ? '<span class="book-badge book-free">Gratis</span>' : '';
+        const card = `<a href="${b.url}" target="_blank" rel="noopener" class="book-card reveal visible" data-level="${b.level}">
+            <div class="book-cover" style="background:linear-gradient(135deg,${b.subjectColor}15,${b.subjectColor}08);">
+                <div class="book-cover-bg" style="background:repeating-linear-gradient(45deg,${b.subjectColor}08 0px,${b.subjectColor}08 2px,transparent 2px,transparent 12px);"></div>
+                <span class="book-icon">${b.icon}</span>
+                ${badgeHTML}
+            </div>
+            <div class="book-body">
+                <div class="book-subject" style="color:${b.subjectColor};">● ${b.subject}</div>
+                <h3>${b.title}</h3>
+                <div class="author">por ${b.author}</div>
+                <p>${b.desc}</p>
+            </div>
+            <div class="book-footer">
+                <div class="book-meta"><span>📄 ${b.pages} págs.</span><span>📥 PDF</span></div>
+                <span class="book-btn ${b.level==='primaria'?'pri':'sec'}">Abrir →</span>
+            </div>
+        </a>`;
+        grids[b.level].insertAdjacentHTML('beforeend', card);
+    });
+
+    document.getElementById('countPri').textContent = counts.primaria + ' libros';
+    document.getElementById('countSec').textContent = counts.secundaria + ' libros';
+    document.getElementById('primaria').style.display = (currentFilter==='secundaria' || counts.primaria===0)?'none':'block';
+    document.getElementById('secundaria').style.display = (currentFilter==='primaria' || counts.secundaria===0)?'none':'block';
+    document.getElementById('noResults').classList.toggle('show', counts.primaria===0 && counts.secundaria===0);
+}
+function setFilter(f, btn){
+    currentFilter = f;
+    document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    renderBooks();
+}
+function filterBooks(){ renderBooks(); }
+renderBooks();
+
+/* ══════ PARTICLES ══════ */
+(function(){const c=document.getElementById('globalCanvas'),x=c.getContext('2d');let W,H,p=[];const C=['rgba(200,16,46,','rgba(0,146,70,','rgba(229,168,18,','rgba(0,40,104,','rgba(180,180,255,'];function r(){W=c.width=innerWidth;H=c.height=innerHeight}addEventListener('resize',r);r();function P(){this.reset=function(){this.x=Math.random()*W;this.y=Math.random()*H;this.sz=Math.random()*2.2+.5;this.vx=(Math.random()-.5)*.5;this.vy=(Math.random()-.5)*.5;this.c=C[Math.floor(Math.random()*C.length)];this.a=Math.random()*.35+.08;this.life=Math.random()*100;this.ml=Math.random()*220+100};this.reset()}for(let i=0;i<120;i++)p.push(new P);let mx=-9999,my=-9999;addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});function d(){x.clearRect(0,0,W,H);p.forEach(pt=>{pt.life++;if(pt.life>pt.ml){pt.reset();pt.life=0;return}const dx=pt.x-mx,dy=pt.y-my,dist=Math.sqrt(dx*dx+dy*dy);if(dist<120){pt.x+=dx/dist*1.2;pt.y+=dy/dist*1.2}pt.x+=pt.vx;pt.y+=pt.vy;if(pt.x<-10)pt.x=W+10;if(pt.x>W+10)pt.x=-10;if(pt.y<-10)pt.y=H+10;if(pt.y>H+10)pt.y=-10;const fi=Math.min(pt.life/30,1),fo=Math.min((pt.ml-pt.life)/30,1),a=pt.a*fi*fo;x.beginPath();x.arc(pt.x,pt.y,pt.sz,0,Math.PI*2);x.fillStyle=pt.c+a+')';x.fill()});for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){const dx=p[i].x-p[j].x,dy=p[i].y-p[j].y,dd=Math.sqrt(dx*dx+dy*dy);if(dd<100){x.beginPath();x.moveTo(p[i].x,p[i].y);x.lineTo(p[j].x,p[j].y);x.strokeStyle='rgba(100,120,200,'+(0.06*(1-dd/100))+')';x.lineWidth=.7;x.stroke()}}requestAnimationFrame(d)}d()})();
+
+/* SCROLL REVEAL */
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')})},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+/* HEADER */
+addEventListener('scroll',()=>{document.getElementById('mainHdr').classList.toggle('scrolled',scrollY>20)});
+
+/* MOBILE MENU */
+function toggleMenu(){document.getElementById('hamburger').classList.toggle('open');document.getElementById('mobileMenu').classList.toggle('open');document.body.style.overflow=document.getElementById('mobileMenu').classList.contains('open')?'hidden':''}
+function closeMenu(){document.getElementById('hamburger').classList.remove('open');document.getElementById('mobileMenu').classList.remove('open');document.body.style.overflow=''}
+</script>
+<script src="lang.js"></script>
+</body>
+</html>

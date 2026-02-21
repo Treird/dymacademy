@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D&amp;M Academy | Certificaciones &amp; Promociones</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy:     #002868;
+            --navy-mid: #1A3D9A;
+            --red:      #C8102E;
+            --green:    #009246;
+            --cream:    #F7F8FC;
+            --dark-bg:  #071540;
+            --txt:      #111827;
+            --txt-l:    #6B7280;
+            --gold:     #E5A812;
+            --shadow:   0 14px 36px -8px rgba(0,0,0,.11);
+            --btn-grad: linear-gradient(135deg,#002868,#1A3D9A);
+        }
+        *,::before,::after { margin:0; padding:0; box-sizing:border-box; font-family:'Outfit',sans-serif; }
+        html { scroll-behavior:smooth; }
+        body { background:var(--cream); color:var(--txt); overflow-x:hidden; }
+
+        /* ── PARTICLES ── */
+        #globalCanvas { position:fixed; inset:0; width:100vw; height:100vh; z-index:0; pointer-events:none; }
+        .flag-stripe, .hero, .section-wrap, .promo-section, footer {
+            position:relative; z-index:1;
+        }
+
+        /* ── SCROLL REVEAL ── */
+        .reveal       { opacity:0; transform:translateY(30px); transition:opacity .65s ease,transform .65s ease; }
+        .reveal-left  { opacity:0; transform:translateX(-40px); transition:opacity .65s ease,transform .65s ease; }
+        .reveal-right { opacity:0; transform:translateX(40px);  transition:opacity .65s ease,transform .65s ease; }
+        .reveal.visible,.reveal-left.visible,.reveal-right.visible { opacity:1; transform:none; }
+
+        /* ── FLAG STRIPE ── */
+        .flag-stripe { height:5px; background:linear-gradient(to right,var(--red) 0% 33.3%,white 33.3% 66.6%,var(--green) 66.6% 100%); }
+
+        /* ═══════ HEADER ═══════ */
+        header { background:rgba(255,255,255,.97);backdrop-filter:blur(14px);border-bottom:1px solid rgba(0,40,104,.1);padding:.8rem 0;position:sticky;top:0;z-index:1000;transition:box-shadow .3s; }
+        header.scrolled { box-shadow:0 4px 24px rgba(0,40,104,.12); }
+        nav { max-width:1400px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:0 2rem; }
+        .logo { font-size:1.75rem;font-weight:900;color:var(--dark-bg);display:flex;align-items:center;gap:14px;text-decoration:none; }
+        .logo-img{height:100px;width:auto;border-radius:14px;object-fit:contain;transition:all .4s cubic-bezier(.25,.46,.45,.94);filter:drop-shadow(0 4px 16px rgba(0,40,104,.45)) drop-shadow(0 1px 3px rgba(0,0,0,.2));animation:logoFloat 4s ease-in-out infinite,logoShine 6s ease-in-out infinite}
+        .logo-img:hover{transform:scale(1.08) rotate(-2deg);filter:drop-shadow(0 8px 28px rgba(0,40,104,.6)) drop-shadow(0 2px 6px rgba(200,16,46,.3))}
+        .logo-brand{display:flex;flex-direction:column;line-height:1.1;position:relative;padding-bottom:10px}
+        .logo-brand::after{content:'';position:absolute;bottom:4px;left:0;width:100%;height:3px;border-radius:3px;background:linear-gradient(to right,#009246 33%,#fff 33% 66%,#CE2B37 66%)}
+        .logo-brand::before{content:'';position:absolute;bottom:0;left:0;width:100%;height:3px;border-radius:3px;background:linear-gradient(to right,#D91023 33%,#fff 33% 66%,#D91023 66%)}
+        .logo-brand .brand-dm{font-size:1.6rem;font-weight:900;color:var(--navy);letter-spacing:1px}
+        .logo-brand .brand-academy{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:3.5px;color:var(--text-light)}
+        header.scrolled .logo-brand .brand-dm{font-size:1.2rem}
+        header.scrolled .logo-brand .brand-academy{font-size:.6rem;letter-spacing:2.5px}
+        @keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+        @keyframes logoShine{0%,100%{filter:drop-shadow(0 4px 16px rgba(0,40,104,.45)) drop-shadow(0 1px 3px rgba(0,0,0,.2))}50%{filter:drop-shadow(0 4px 20px rgba(0,40,104,.55)) drop-shadow(0 2px 8px rgba(229,168,18,.25))}}
+        header.scrolled .logo-img{height:74px;animation:none}
+        .nav-links { display:flex;gap:.3rem;list-style:none;align-items:center; }
+        .nav-links > li { position:relative; padding-bottom:12px; margin-bottom:-12px; }
+        .nav-links > li > a { color:var(--txt);text-decoration:none;font-weight:600;font-size:.9rem;transition:color .25s;padding:.6rem .85rem;display:flex;align-items:center;gap:5px;border-radius:8px; }
+        .nav-links > li > a:visited { color:var(--txt); }
+        .nav-links > li > a:hover { color:var(--navy);background:rgba(0,40,104,.04); }
+        .nav-links > li > a .arrow { font-size:.55rem;transition:transform .3s;opacity:.5;color:inherit; }
+        .nav-links > li:hover > a .arrow { transform:rotate(180deg);opacity:1; }
+        .nav-link-active { color:var(--red) !important;font-weight:800 !important; }
+        .nav-dropdown { position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(8px);background:white;border-radius:16px;padding:1rem;box-shadow:0 20px 50px rgba(0,40,104,.18);border:1px solid rgba(0,40,104,.08);min-width:260px;opacity:0;visibility:hidden;transition:all .3s cubic-bezier(.165,.84,.44,1); }
+        .nav-links > li:hover .nav-dropdown { opacity:1;visibility:visible;transform:translateX(-50%) translateY(0); }
+        .nav-dropdown::before { content:'';position:absolute;top:-14px;left:0;right:0;height:14px; }
+        .nav-dropdown::after { content:'';position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:16px;height:8px;background:white;clip-path:polygon(50% 0%,0% 100%,100% 100%); }
+        .dd-item { display:flex;align-items:center;gap:12px;padding:.7rem 1rem;border-radius:10px;text-decoration:none;color:var(--txt);transition:all .2s;font-size:.88rem;font-weight:600; }
+        .dd-item:hover { background:rgba(0,40,104,.06);transform:translateX(4px); }
+        .dd-icon { width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0; }
+        .dd-item > div { display:flex;flex-direction:column; } .dd-item > div span { display:block;font-size:.7rem;color:var(--txt-l);font-weight:500;margin-top:2px; }
+        .dd-divider { height:1px;background:#f0f2f8;margin:.5rem .5rem; }
+        .nav-dropdown.wide { min-width:520px;display:grid;grid-template-columns:1fr 1fr; }
+        .nav-dropdown.wide .dd-divider { grid-column:1/-1; }
+        .nav-dropdown.wide .dd-header { grid-column:1/-1;padding:.3rem 1rem .1rem;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--txt-l); }
+        .nav-dropdown.mega { min-width:720px; display:grid; grid-template-columns:1fr 1fr 1fr; padding:.8rem; }
+        .nav-dropdown.mega .dd-divider { grid-column:1/-1; }
+        .nav-dropdown.mega .dd-header { grid-column:1/-1; padding:.3rem .8rem .1rem; font-size:.68rem; font-weight:800; text-transform:uppercase; letter-spacing:1.5px; color:var(--txt-l); }
+        .nav-dropdown.mega .dd-item { padding:.5rem .8rem; font-size:.82rem; gap:8px; }
+        .nav-dropdown.mega .dd-icon { width:30px; height:30px; border-radius:8px; font-size:.95rem; }
+        .nav-dropdown.mega .dd-item > div span { font-size:.65rem; }
+        .nav-btns { display:flex; align-items:center; gap:.6rem; }
+        .btn-portal { background:var(--btn-grad);color:white;padding:.6rem 1.3rem;border-radius:50px;font-weight:700;font-size:.85rem;text-decoration:none;border:none;cursor:pointer;transition:all .3s;display:inline-flex;align-items:center;gap:6px; }
+        .btn-portal:hover { transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,40,104,.35); }
+        .btn-inscribete { background:linear-gradient(135deg,var(--red),#E84060,#FF6B6B);color:white;padding:.7rem 1.6rem;border-radius:50px;font-weight:800;font-size:.9rem;text-decoration:none;border:none;cursor:pointer;box-shadow:0 4px 18px rgba(200,16,46,.4);transition:all .3s;display:inline-flex;align-items:center;gap:8px;position:relative;overflow:hidden;animation:ctaPulse 2.5s ease-in-out infinite; }
+        .btn-inscribete:hover { transform:translateY(-3px) scale(1.04);box-shadow:0 10px 32px rgba(200,16,46,.55); }
+        @keyframes ctaPulse { 0%,100%{box-shadow:0 4px 18px rgba(200,16,46,.4)} 50%{box-shadow:0 4px 28px rgba(200,16,46,.65),0 0 0 6px rgba(200,16,46,.12)} }
+        .btn-inscribete::before { content:'';position:absolute;top:0;left:-80%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);transform:skewX(-20deg);animation:btnShine 3s ease-in-out infinite; }
+        @keyframes btnShine { 0%{left:-80%} 100%{left:130%} }
+        .btn-inscribete .pulse-dot { width:8px;height:8px;border-radius:50%;background:white;animation:pulseDot 1.5s infinite; }
+        @keyframes pulseDot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.6)} }
+
+        /* ── Hamburger ── */
+        .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; padding:4px; z-index:1001; }
+        .hamburger span { width:26px; height:3px; background:var(--dark-bg); border-radius:2px; transition:all .35s; display:block; }
+        .hamburger.open span:nth-child(1) { transform:translateY(8px) rotate(45deg); }
+        .hamburger.open span:nth-child(2) { opacity:0; }
+        .hamburger.open span:nth-child(3) { transform:translateY(-8px) rotate(-45deg); }
+        .mobile-menu { display:none; position:fixed; inset:0; z-index:999; background:rgba(7,21,64,.97); backdrop-filter:blur(14px); flex-direction:column; align-items:center; justify-content:center; gap:2.5rem; }
+        .mobile-menu.open { display:flex; animation:mfade .35s ease; }
+        @keyframes mfade { from{opacity:0;transform:scale(.96)} to{opacity:1;transform:scale(1)} }
+        .mobile-menu a { color:white; text-decoration:none; font-size:1.8rem; font-weight:900; transition:color .25s; }
+        .mobile-menu a:hover { color:var(--gold); }
+
+        /* ═══════ HERO ═══════ */
+        .hero {
+            background:linear-gradient(135deg,#071540 0%,#0D2260 55%,#12306B 100%);
+            color:white; position:relative; overflow:hidden; padding:5.5rem 2rem 6rem;
+        }
+        .hero-overlay { position:absolute; inset:0; pointer-events:none;
+            background:
+                radial-gradient(ellipse at 10% 70%,rgba(229,168,18,.18) 0%,transparent 45%),
+                radial-gradient(ellipse at 90% 20%,rgba(0,146,70,.16) 0%,transparent 45%),
+                radial-gradient(ellipse at 55% 110%,rgba(200,16,46,.12) 0%,transparent 40%);
+        }
+        .hero-deco { position:absolute; border-radius:50%; border:1px solid rgba(255,255,255,.06); pointer-events:none; }
+        .deco-1 { width:500px; height:500px; top:-200px; right:-120px; }
+        .deco-2 { width:280px; height:280px; bottom:-100px; left:5%; }
+        .hero-inner { max-width:900px; margin:0 auto; text-align:center; position:relative; z-index:1; }
+        .hero .eyebrow { display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); color:rgba(255,255,255,.9); font-weight:700; text-transform:uppercase; letter-spacing:1.5px; font-size:.75rem; padding:6px 18px; border-radius:30px; margin-bottom:1.4rem; }
+        .hero h1 { font-size:3.6rem; font-weight:900; line-height:1.08; margin-bottom:1.2rem; }
+        .hero h1 em { font-style:normal; background:linear-gradient(135deg,var(--gold),#FFD770); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .hero p { font-size:1.1rem; opacity:.75; max-width:620px; margin:0 auto 2rem; line-height:1.7; }
+        .hero-badges { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+        .hero-badge { display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15); padding:.7rem 1.4rem; border-radius:12px; font-size:.88rem; font-weight:600; }
+
+        /* ═══════ SECTION COMMON ═══════ */
+        .section-wrap { max-width:1400px; margin:5rem auto; padding:0 2rem; }
+        .section-header { text-align:center; margin-bottom:3.5rem; }
+        .section-header .tag { display:inline-block; background:rgba(0,40,104,.08); color:var(--navy); font-size:.76rem; font-weight:800; text-transform:uppercase; letter-spacing:2px; padding:5px 16px; border-radius:30px; margin-bottom:1rem; border:1px solid rgba(0,40,104,.15); }
+        .section-header h2 { font-size:2.7rem; font-weight:900; color:var(--dark-bg); margin-bottom:.8rem; }
+        .section-header h2 em { font-style:normal; color:var(--red); }
+        .section-header p { color:var(--txt-l); font-size:1.05rem; max-width:660px; margin:0 auto; }
+
+        /* ═══════ CERTIFICATION CARDS ═══════ */
+        .cert-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:2.2rem; }
+        .cert-card {
+            background:white; border-radius:24px; overflow:hidden;
+            box-shadow:var(--shadow); border:1.5px solid rgba(0,0,0,.04);
+            transition:transform .4s, box-shadow .4s; position:relative;
+        }
+        .cert-card:hover { transform:translateY(-10px) scale(1.01); box-shadow:0 28px 56px -10px rgba(0,40,104,.18); }
+        .cert-top { height:6px; }
+        .cert-ribbon {
+            position:absolute; top:20px; right:-32px;
+            background:var(--gold); color:#3A2800; font-size:.68rem; font-weight:900;
+            padding:6px 40px; transform:rotate(45deg);
+            letter-spacing:1px; text-transform:uppercase; z-index:5;
+            box-shadow:0 4px 12px rgba(229,168,18,.4);
+        }
+        .cert-body { padding:2rem 2rem 2.2rem; }
+        .cert-icon { font-size:3rem; margin-bottom:1rem; display:block; }
+        .cert-body h3 { font-size:1.3rem; font-weight:900; color:var(--dark-bg); margin-bottom:.6rem; }
+        .cert-body p { color:var(--txt-l); font-size:.9rem; line-height:1.6; margin-bottom:1.2rem; }
+        .cert-features { list-style:none; margin-bottom:1.5rem; }
+        .cert-features li { padding:.45rem 0; font-size:.88rem; color:var(--txt); display:flex; align-items:center; gap:10px; border-bottom:1px solid #f0f2f8; }
+        .cert-features li:last-child { border:none; }
+        .cert-features li::before { content:'✓'; background:var(--green); color:white; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.7rem; font-weight:900; flex-shrink:0; }
+        .cert-level { display:inline-block; padding:5px 14px; border-radius:20px; font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.5px; }
+
+        /* ═══════ ITALY SECTION ═══════ */
+        .italy-section {
+            background:linear-gradient(135deg,#071540 0%,#0D2260 60%,#12306B 100%);
+            color:white; padding:6rem 2rem; position:relative; overflow:hidden;
+        }
+        .italy-section::before { content:''; position:absolute; inset:0; pointer-events:none;
+            background:radial-gradient(ellipse at 15% 50%,rgba(0,146,70,.2) 0%,transparent 50%),
+                       radial-gradient(ellipse at 85% 30%,rgba(200,16,46,.15) 0%,transparent 50%);
+        }
+        .italy-inner { max-width:1200px; margin:0 auto; position:relative; z-index:1; }
+        .italy-section .section-header .tag { background:rgba(255,255,255,.1); color:rgba(255,255,255,.85); border-color:rgba(255,255,255,.2); }
+        .italy-section .section-header h2 { color:white; }
+        .italy-section .section-header h2 em { color:var(--gold); -webkit-text-fill-color:var(--gold); background:none; }
+        .italy-section .section-header p { color:rgba(255,255,255,.65); }
+
+        .italy-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:2rem; }
+        .italy-card {
+            background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12);
+            border-radius:20px; padding:2.2rem; position:relative; overflow:hidden;
+            backdrop-filter:blur(8px); transition:all .35s;
+        }
+        .italy-card::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(to right,var(--red),white,var(--green)); }
+        .italy-card:hover { transform:translateY(-8px); background:rgba(255,255,255,.12); box-shadow:0 24px 50px rgba(0,0,0,.3); }
+        .italy-card .cert-icon { filter:drop-shadow(0 4px 12px rgba(229,168,18,.3)); }
+        .italy-card h3 { font-size:1.2rem; font-weight:900; margin-bottom:.5rem; }
+        .italy-card p { font-size:.9rem; opacity:.8; line-height:1.6; margin-bottom:1.2rem; }
+        .italy-card .cert-features li { color:rgba(255,255,255,.85); border-color:rgba(255,255,255,.1); }
+
+        .coming-badge {
+            display:inline-flex; align-items:center; gap:6px;
+            background:linear-gradient(135deg,var(--gold),#FFD770);
+            color:#3A2800; font-size:.72rem; font-weight:900; text-transform:uppercase;
+            letter-spacing:1.5px; padding:6px 18px; border-radius:30px;
+            animation:pulseBadge 2s infinite;
+        }
+        @keyframes pulseBadge { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+
+        /* ═══════ PROMOTIONS ═══════ */
+        .promo-section { max-width:1400px; margin:5rem auto; padding:0 2rem; }
+        .promo-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:2rem; }
+        .promo-card {
+            background:white; border-radius:24px; overflow:hidden;
+            box-shadow:var(--shadow); border:1.5px solid rgba(0,0,0,.04);
+            transition:transform .4s, box-shadow .4s; position:relative;
+        }
+        .promo-card:hover { transform:translateY(-10px) scale(1.01); box-shadow:0 28px 56px -10px rgba(0,40,104,.18); }
+        .promo-banner {
+            padding:2.5rem 2rem 1.8rem; position:relative; overflow:hidden;
+            color:white; text-align:center;
+        }
+        .promo-banner::before { content:''; position:absolute; inset:0; opacity:.15; background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="30" fill="white" opacity=".3"/><circle cx="80" cy="70" r="25" fill="white" opacity=".2"/></svg>') center/cover; }
+        .promo-discount { font-size:3.5rem; font-weight:900; line-height:1; position:relative; z-index:1; text-shadow:0 4px 20px rgba(0,0,0,.2); }
+        .promo-discount small { font-size:1.3rem; display:block; font-weight:700; opacity:.85; margin-top:.3rem; }
+        .promo-body { padding:1.8rem 2rem 2rem; }
+        .promo-body h3 { font-size:1.2rem; font-weight:900; color:var(--dark-bg); margin-bottom:.5rem; }
+        .promo-body p { color:var(--txt-l); font-size:.88rem; line-height:1.6; margin-bottom:1.2rem; }
+        .promo-valid { display:inline-flex; align-items:center; gap:6px; font-size:.78rem; color:var(--txt-l); font-weight:600; background:#f4f6ff; padding:6px 14px; border-radius:20px; }
+        .promo-code {
+            display:block; margin-top:1rem; text-align:center;
+            background:linear-gradient(135deg,rgba(0,40,104,.06),rgba(0,40,104,.12));
+            border:2px dashed var(--navy); border-radius:12px; padding:.8rem;
+            font-weight:900; font-size:1.1rem; color:var(--navy); letter-spacing:2px;
+            cursor:pointer; transition:all .3s;
+        }
+        .promo-code:hover { background:var(--navy); color:white; border-style:solid; }
+        .promo-code::after { content:' 📋'; font-size:.85rem; }
+
+        /* ═══════ CTA BLOCK ═══════ */
+        .cta-block {
+            max-width:900px; margin:5rem auto; padding:4rem 3rem;
+            background:var(--btn-grad); color:white; border-radius:28px;
+            text-align:center; position:relative; overflow:hidden; z-index:1;
+            box-shadow:0 24px 60px rgba(0,40,104,.35);
+        }
+        .cta-block::before { content:''; position:absolute; inset:0; pointer-events:none;
+            background:radial-gradient(ellipse at 20% 80%,rgba(0,146,70,.25) 0%,transparent 50%),
+                       radial-gradient(ellipse at 80% 20%,rgba(200,16,46,.2) 0%,transparent 50%);
+        }
+        .cta-block h2 { font-size:2.4rem; font-weight:900; margin-bottom:1rem; position:relative; z-index:1; }
+        .cta-block p { font-size:1.05rem; opacity:.8; margin-bottom:2rem; position:relative; z-index:1; }
+        .btn-cta {
+            background:white; color:var(--navy); padding:.9rem 2.5rem; border-radius:12px;
+            font-weight:900; font-size:1rem; border:none; cursor:pointer;
+            text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+            box-shadow:0 8px 24px rgba(0,0,0,.18); transition:all .3s;
+            position:relative; z-index:1;
+        }
+        .btn-cta:hover { transform:translateY(-3px); box-shadow:0 16px 40px rgba(0,0,0,.25); }
+
+        /* ═══════ FOOTER ═══════ */
+        footer { background:var(--dark-bg); color:white; padding:4.5rem 2rem 1.5rem; overflow:hidden; }
+        footer::before { content:''; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at 15% 50%,rgba(0,146,70,.14) 0%,transparent 50%), radial-gradient(ellipse at 85% 30%,rgba(200,16,46,.1) 0%,transparent 50%); }
+        .footer-grid { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:3rem; position:relative; z-index:1; }
+        .footer-brand h3 { font-size:1.4rem; font-weight:900; margin-bottom:1rem; }
+        .footer-brand p { opacity:.6; line-height:1.7; font-size:.9rem; }
+        footer h4 { margin-bottom:1rem; font-weight:700; font-size:.93rem; color:rgba(255,255,255,.9); }
+        footer ul { list-style:none; }
+        footer ul li { opacity:.6; line-height:2.3; font-size:.88rem; }
+        footer ul li:hover { opacity:1; }
+        .footer-contact p { opacity:.6; line-height:2.3; font-size:.88rem; }
+        .footer-bottom { text-align:center; margin-top:3.5rem; padding-top:2rem; border-top:1px solid rgba(255,255,255,.08); opacity:.4; font-size:.8rem; position:relative; z-index:1; }
+
+        /* ═══════ RESPONSIVE ═══════ */
+        @media(max-width:1024px) {
+            .hero h1 { font-size:2.8rem; }
+        }
+        @media(max-width:768px) {
+            .nav-links { display:none; }
+            .btn-inscribete.desktop-only,.btn-portal.desktop-only { display:none; }
+            .hamburger { display:flex; }
+            .hero h1 { font-size:2.3rem; }
+            .section-header h2 { font-size:2rem; }
+            .cert-grid, .italy-grid, .promo-grid { grid-template-columns:1fr; }
+            .cta-block { margin:3rem 1.5rem; padding:3rem 1.5rem; }
+            .cta-block h2 { font-size:1.8rem; }
+        }
+        @media(max-width:480px) {
+            nav { padding:0 1.2rem; }
+            .hero { padding:4rem 1.2rem 5rem; }
+            .section-wrap, .promo-section { padding:0 1.2rem; }
+        }
+    
+        /* Language Toggle */
+        .lang-switch{display:flex;align-items:center;gap:3px;margin-right:.5rem;}
+        .lang-btn{width:32px;height:24px;border-radius:6px;border:2px solid #e5e9f2;background:white;cursor:pointer;font-size:.7rem;font-weight:800;color:var(--txt-l);transition:all .25s;padding:0;display:flex;align-items:center;justify-content:center;}
+        .lang-btn:hover{border-color:var(--navy);color:var(--navy);}
+        .lang-btn.active{border-color:var(--navy);background:var(--navy);color:white;}
+    </style>
+</head>
+<body data-page="index4">
+
+<canvas id="globalCanvas"></canvas>
+<div class="flag-stripe"></div>
+
+<!-- ═══════ HEADER ═══════ -->
+<header id="mainHeader">
+    <nav>
+        <a href="index.html" class="logo"><img src="logo.png" alt="D&amp;M Academy" class="logo-img"><div class="logo-brand"><span class="brand-dm">D&amp;M</span><span class="brand-academy">Academy</span></div></a>
+        <ul class="nav-links">
+            <li><a href="index.html">Inicio</a></li>
+            <!-- ACADEMIA dropdown -->
+            <li>
+                <a href="index.html#nosotros" class="nav-link-active">Academia <span class="arrow">▼</span></a>
+                <div class="nav-dropdown">
+                    <a href="index.html#nosotros" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">🏫</span><div>Sobre Nosotros<span>Misión, visión y metas</span></div></a>
+                    <a href="index.html#testimonios" class="dd-item"><span class="dd-icon" style="background:rgba(229,168,18,.1);">⭐</span><div>Testimonios<span>Lo que dicen las familias</span></div></a>
+                    <a href="index4.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">🏅</span><div>Certificaciones<span>Academia &amp; Italia</span></div></a>
+                    <a href="index4.html#promos" class="dd-item"><span class="dd-icon" style="background:rgba(229,168,18,.1);">🏷️</span><div>Promociones<span>Descuentos y ofertas</span></div></a>
+                    <div class="dd-divider"></div>
+                    <a href="index8.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">📗</span><div>Programa Primaria<span>Metodología, docentes y beneficios</span></div></a>
+                    <a href="index9.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">📘</span><div>Programa Secundaria<span>Metodología, docentes y beneficios</span></div></a>
+                    <div class="dd-divider"></div>
+                    <a href="index.html#horarios" class="dd-item"><span class="dd-icon" style="background:rgba(200,16,46,.08);">📅</span><div>Horarios 2026<span>Agenda semanal completa</span></div></a>
+                </div>
+            </li>
+            <!-- CURSOS mega dropdown -->
+            <li>
+                <a href="index2.html">Cursos <span class="arrow">▼</span></a>
+                <div class="nav-dropdown mega">
+                    <span class="dd-header">📗 Primaria</span>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">➕</span><div>Matemática<span>Aritmética y geometría</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">🇬🇧</span><div>Inglés Básico<span>Metodología inmersiva</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">🇮🇹</span><div>Italiano Básico<span>Cultura italiana</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(123,63,190,.08);">📖</span><div>Comprensión Lectora<span>Lectura y análisis</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(229,168,18,.1);">🤖</span><div>Robótica<span>LEGO WeDo &amp; Arduino</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(229,168,18,.1);">🎨</span><div>Arte<span>Dibujo, pintura y más</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,119,182,.08);">💻</span><div>Informática<span>Ofimática y Scratch</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(139,105,20,.08);">🏛️</span><div>Historia Universal<span>Civilizaciones y más</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(107,33,168,.08);">✝️</span><div>Religión<span>Valores y fe</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(21,101,192,.08);">✍️</span><div>Caligrafía y Ortografía<span>Escritura y reglas</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(198,40,40,.08);">🎤</span><div>Oratoria<span>Expresión oral</span></div></a>
+                    <div class="dd-divider"></div>
+                    <span class="dd-header">📘 Secundaria</span>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(29,59,168,.08);">🔣</span><div>Álgebra<span>Ecuaciones y polinomios</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(124,58,237,.08);">📏</span><div>Trigonometría<span>Razones y funciones</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(180,83,9,.08);">📐</span><div>Geometría<span>Plana y del espacio</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(200,16,46,.08);">⚛️</span><div>Física<span>Mecánica y ondas</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(14,124,97,.08);">🧪</span><div>Química General<span>Estequiometría y lab</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">🇮🇹</span><div>Italiano A1–B2<span>Preparación CILS</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(27,94,32,.08);">🇬🇧</span><div>Inglés A1–B2<span>Certificaciones Cambridge</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(123,63,190,.08);">📚</span><div>Literatura<span>Universal y peruana</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(139,105,20,.08);">🏛️</span><div>Historia Universal<span>Contemporánea</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(220,38,38,.08);">✍️</span><div>Comprensión y Redacción<span>Razonamiento verbal</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(13,71,161,.08);">💻</span><div>Programación<span>HTML, CSS, JS &amp; Python</span></div></a>
+                </div>
+            </li>
+            <!-- BIBLIOTECA dropdown -->
+            <li>
+                <a href="index6.html">Biblioteca <span class="arrow">▼</span></a>
+                <div class="nav-dropdown">
+                    <a href="index6.html#primaria" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">📗</span><div>Primaria<span>Libros para 1° a 6° grado</span></div></a>
+                    <a href="index6.html#secundaria" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">📘</span><div>Secundaria<span>Textos de 1° a 5° año</span></div></a>
+                </div>
+            </li>
+            <!-- RECURSOS dropdown -->
+            <li>
+                <a href="javascript:void(0)">Recursos <span class="arrow">▼</span></a>
+                <div class="nav-dropdown">
+                    <a href="index3.html" class="dd-item"><span class="dd-icon" style="background:rgba(200,16,46,.08);">📋</span><div>Tareas<span>Panel de seguimiento</span></div></a>
+                    <div class="dd-divider"></div>
+                    <a href="index.html#contacto" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">📞</span><div>Contacto<span>WhatsApp &amp; Email</span></div></a>
+                </div>
+            </li>
+        </ul>
+        <div class="lang-switch"><button class="lang-btn active" data-l="es" onclick="setLang('es')">ES</button><button class="lang-btn" data-l="en" onclick="setLang('en')">EN</button><button class="lang-btn" data-l="it" onclick="setLang('it')">IT</button></div>
+        <div class="nav-btns"><a href="index7.html" class="btn-portal desktop-only">🔐 Portal</a><a href="index5.html" class="btn-inscribete desktop-only"><span class="pulse-dot"></span> Inscríbete</a></div>
+        <div class="hamburger" id="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+    </nav>
+</header>
+<div class="mobile-menu" id="mobileMenu">
+    <a href="index.html" onclick="closeMenu()">Inicio</a>
+    <a href="index.html#nosotros" onclick="closeMenu()">Academia</a>
+    <a href="index2.html" onclick="closeMenu()">📚 Cursos</a>
+    <a href="index6.html" onclick="closeMenu()">📖 Biblioteca</a>
+    <a href="index3.html" onclick="closeMenu()">📋 Tareas</a>
+    <a href="index4.html" onclick="closeMenu()" style="color:var(--gold);">🏅 Certificaciones</a>
+    <a href="index7.html" onclick="closeMenu()" style="color:#E5A812;">🔐 Portal D&amp;M</a>
+    <a href="index5.html" onclick="closeMenu()">🚀 Inscríbete</a>
+</div>
+
+<!-- ═══════ HERO ═══════ -->
+<section class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-deco deco-1"></div>
+    <div class="hero-deco deco-2"></div>
+    <div class="hero-inner reveal">
+        <span class="eyebrow">🏅 Certificaciones Oficiales 2026</span>
+        <h1>Certifica tu <em>Excelencia</em><br>Académica</h1>
+        <p>Obtén certificados a nombre de D&amp;M Academy, preparación CILS para italiano A1–B2 y Cambridge para inglés A1–B2, además de próximas certificaciones internacionales avaladas por instituciones italianas.</p>
+        <div class="hero-badges">
+            <span class="hero-badge">🎓 A nombre de D&amp;M Academy</span>
+            <span class="hero-badge">🇮🇹 Italiano CILS A1–B2</span>
+            <span class="hero-badge">🇬🇧 Inglés Cambridge A1–B2</span>
+            <span class="hero-badge">🇮🇹 Certificación Italiana — Próximamente</span>
+            <span class="hero-badge">🏷️ Descuentos Exclusivos</span>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════ CERTIFICACIONES D&M ACADEMY ═══════ -->
+<div class="section-wrap" id="cert-academy">
+    <div class="section-header reveal">
+        <span class="tag">🎓 Certificados Oficiales</span>
+        <h2>Certificaciones a nombre de <em>D&amp;M Academy</em></h2>
+        <p>Nuestros certificados avalan las competencias adquiridas en cada programa. Reconocimiento académico con validez institucional.</p>
+    </div>
+    <div class="cert-grid">
+
+        <div class="cert-card reveal" style="transition-delay:.05s">
+            <div class="cert-top" style="background:linear-gradient(to right,var(--navy),#1A3D9A);"></div>
+            <div class="cert-ribbon">Disponible</div>
+            <div class="cert-body">
+                <span class="cert-icon">📗</span>
+                <h3>Certificado de Primaria</h3>
+                <p>Acredita el dominio de competencias fundamentales en todas las áreas académicas para estudiantes de primaria.</p>
+                <ul class="cert-features">
+                    <li>Matemáticas, Ciencias y Comunicación</li>
+                    <li>Inglés nivel básico–intermedio</li>
+                    <li>Evaluación integral por competencias</li>
+                    <li>Firma digital y código QR verificable</li>
+                </ul>
+                <span class="cert-level" style="background:rgba(0,40,104,.1);color:var(--navy);">1.° a 6.° Primaria</span>
+            </div>
+        </div>
+
+        <div class="cert-card reveal" style="transition-delay:.1s">
+            <div class="cert-top" style="background:linear-gradient(to right,var(--green),#00B856);"></div>
+            <div class="cert-ribbon">Disponible</div>
+            <div class="cert-body">
+                <span class="cert-icon">📘</span>
+                <h3>Certificado de Secundaria</h3>
+                <p>Valida los conocimientos avanzados y habilidades analíticas desarrolladas durante la etapa de secundaria.</p>
+                <ul class="cert-features">
+                    <li>Álgebra, Trigonometría y Física</li>
+                    <li>Literatura, Historia y Redacción</li>
+                    <li>Inglés intermedio–avanzado</li>
+                    <li>Evaluación con rúbricas internacionales</li>
+                </ul>
+                <span class="cert-level" style="background:rgba(0,146,70,.1);color:var(--green);">1.° a 5.° Secundaria</span>
+            </div>
+        </div>
+
+        <div class="cert-card reveal" style="transition-delay:.15s">
+            <div class="cert-top" style="background:linear-gradient(to right,var(--red),#E84060);"></div>
+            <div class="cert-ribbon">Disponible</div>
+            <div class="cert-body">
+                <span class="cert-icon">📕</span>
+                <h3>Certificado Preuniversitario</h3>
+                <p>Certifica la preparación intensiva para el ingreso a las principales universidades del país en modalidad online.</p>
+                <ul class="cert-features">
+                    <li>Razonamiento Matemático y Verbal</li>
+                    <li>Simulacros de examen de admisión</li>
+                    <li>Tutoría personalizada online</li>
+                    <li>Certificado con horas lectivas acumuladas</li>
+                </ul>
+                <span class="cert-level" style="background:rgba(200,16,46,.1);color:var(--red);">Preuniversitario Online</span>
+            </div>
+        </div>
+
+        <div class="cert-card reveal" style="transition-delay:.2s">
+            <div class="cert-top" style="background:linear-gradient(to right,var(--gold),#F4C040);"></div>
+            <div class="cert-ribbon">Disponible</div>
+            <div class="cert-body">
+                <span class="cert-icon">🤖</span>
+                <h3>Certificado de Robótica e Informática</h3>
+                <p>Acredita habilidades en programación, pensamiento computacional y robótica aplicada para todas las edades.</p>
+                <ul class="cert-features">
+                    <li>Programación con Scratch y Python</li>
+                    <li>Robótica con Arduino y sensores</li>
+                    <li>Proyectos finales evaluados</li>
+                    <li>Válido para portafolio académico</li>
+                </ul>
+                <span class="cert-level" style="background:rgba(229,168,18,.1);color:#9A6A00;">Primaria · Secundaria</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ═══════ CERTIFICACIONES DE ITALIANO A1–B2 ═══════ -->
+<div class="section-wrap" id="cert-italiano">
+    <div class="section-header reveal">
+        <span class="tag">🇮🇹 Italiano Certificado</span>
+        <h2>Certificaciones de <em>Italiano</em> A1–B2</h2>
+        <p>Preparación y certificación oficial de italiano según el Marco Común Europeo de Referencia (MCER). Exámenes CILS reconocidos internacionalmente.</p>
+    </div>
+    <div class="cert-grid">
+
+        <div class="cert-card reveal" style="transition-delay:.05s">
+            <div class="cert-top" style="background:linear-gradient(to right,#009246,#00B856);"></div>
+            <div class="cert-ribbon">Disponible</div>
+            <div class="cert-body">
+                <span class="cert-icon">🇮🇹</span>
+                <h3>Italiano A1 — Principiante</h3>
+                <p>Certifica la capacidad de comprender y usar expresiones cotidianas y frases básicas en italiano para necesidades concretas.</p>
+                <ul class="cert-features">
+                    <li>Saludos, presentaciones y datos personales</li>
+                    <li>Vocabulario esencial: familia, comida, números</li>
+                    <li>Comprensión oral y escrita básica</li>
+                    <li>Examen CILS A1 — Simulacro incluido</li>
+                </ul>
+                <span class="cert-level" style="background:rgba(0,146,70,.1);color:var(--green);">Nivel A1 · MCER</span>
+            </div>
+        </div>
+
+        <div class="cert-card reveal" style="transition-delay:.1s">
+            <div class="cert-top" style="background:linear-gradient(to right,#009246,#00A64E);"></div>
+            <div class="cert-ribbon">Disponible</div>
+            <div class="cert-body">
+                <span class="cert-icon">🇮🇹</span>
+                <h3>Italiano A2 — Elemental</h3>
+                <p>Acredita la comprensión de oraciones y expresiones frecuentes relacionadas con áreas de relevancia inmediata.</p>
+                <ul class="cert-features">
+                    <li>Conversaciones cotidianas y descripciones</li>
+                    <li>Gramática: presente, pasado y futuro básico</li>
+                    <li>Redacción de textos simples y cartas</li>
+                    <li>Examen CILS A2 — Simulacro incluido</li>
+                </ul>
+                <span class="cert-level" style="background:rgba(0,146,70,.1);color:var(--green);">Nivel A2 · MCER</span>
+            </div>
+        </div>
+
+        <div class="cert-card reveal" style="transition-delay:.15s">
+            <div class="cert-top" style="background:linear-gradient(to right,#007A3D,#009246);"></div>
+            <div class="cert-ribbon">Disponible</div>
+            <div class="cert-body">
+                <span class="cert-icon">🇮🇹</span>
+                <h3>Italiano B1 — Intermedio</h3>
+                <p>Certifica la capacidad de desenvolverse en situaciones habituales de viaje, trabajo y estudio en italiano.</p>
+                <ul class="cert-features">
+                    <li>Conversación fluida sobre temas familiares</li>
+                    <li>Redacción de textos coherentes y articulados</li>
+                    <li>Comprensión de medios italianos y podcasts</li>
+                    <li>Examen CILS B1 — Requisito ciudadanía italiana</li>
+                </ul>
+                <span class="cert-level" style="background:rgba(0,146,70,.15);color:#005A2D;">Nivel B1 · MCER · Ciudadanía 🇮🇹</span>
+            </div>
+        </div>
+
+        <div class="cert-card reveal" style="transition-delay:.2s">
+            <div class="cert-top" style="background:linear-gradient(to right,#005A2D,#007A3D);"></div>
+            <div class="cert-ribbon">Disponible</div>
+            <div class="cert-body">
+                <span class="cert-icon">🇮🇹</span>
+                <h3>Italiano B2 — Intermedio Superior</h3>
+                <p>Acredita la capacidad de interactuar con fluidez y espontaneidad con hablantes nativos en contextos profesionales y académicos.</p>
+                <ul class="cert-features">
+                    <li>Argumentación y debate en italiano</li>
+                    <li>Redacción académica y profesional</li>
+                    <li>Comprensión de textos complejos y literarios</li>
+                    <li>Examen CILS B2 — Requisito universidades italianas</li>
+                </ul>
+                <span class="cert-level" style="background:rgba(0,146,70,.15);color:#005A2D;">Nivel B2 · MCER · Universidad 🎓</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ═══════ CERTIFICACIONES DE INGLÉS A1–B2 ═══════ -->
+<div class="section-wrap" id="cert-ingles">
+    <div class="section-header reveal">
+        <span class="tag">🇬🇧 Inglés Certificado</span>
+        <h2>Certificaciones de <em>Inglés</em> A1–B2</h2>
+        <p>Preparación para exámenes Cambridge con metodología inmersiva. Certificaciones reconocidas mundialmente por universidades y empleadores.</p>
+    </div>
+    <div class="cert-grid">
+
+        <div class="cert-card reveal" style="transition-delay:.05s">
+            <div class="cert-top" style="background:linear-gradient(to right,#1B5E20,#2E7D32);"></div>
+            <div class="cert-ribbon">Disponible</div>
+            <div class="cert-body">
+                <span class="cert-icon">🇬🇧</span>
+                <h3>Inglés A1 — Beginner</h3>
+                <p>Certifica la comprensión y uso de expresiones básicas en inglés para comunicación elemental en situaciones cotidianas.</p>
+                <ul class="cert-features">
+                    <li>Vocabulario fundamental: 500+ palabras</li>
+                    <li>Gramática básica: present simple, to be</li>
+                    <li>Listening y reading comprehension básico</li>
+                    <li>Preparación Cambridge YLE Starters</li>
+                </ul>
+                <span class="cert-level" style="background:rgba(27,94,32,.1);color:#1B5E20;">Nivel A1 · MCER</span>
+            </div>
+        </div>
+
+        <div class="cert-card reveal" style="transition-delay:.1s">
+            <div class="cert-top" style="background:linear-gradient(to right,#2E7D32,#388E3C);"></div>
+            <div class="cert-ribbon">Disponible</div>
+            <div class="cert-body">
+                <span class="cert-icon">🇬🇧</span>
+                <h3>Inglés A2 — Elementary</h3>
+                <p>Acredita la capacidad de comunicarse en tareas simples y rutinarias que requieren un intercambio directo de información.</p>
+                <ul class="cert-features">
+                    <li>Vocabulario ampliado: 1,000+ palabras</li>
+                    <li>Gramática: past simple, future, comparatives</li>
+                    <li>Writing: emails, short messages, descriptions</li>
+                    <li>Preparación Cambridge KET (Key)</li>
+                </ul>
+                <span class="cert-level" style="background:rgba(27,94,32,.1);color:#1B5E20;">Nivel A2 · Cambridge KET</span>
+            </div>
+        </div>
+
+        <div class="cert-card reveal" style="transition-delay:.15s">
+            <div class="cert-top" style="background:linear-gradient(to right,#0D47A1,#1565C0);"></div>
+            <div class="cert-ribbon">Disponible</div>
+            <div class="cert-body">
+                <span class="cert-icon">🇬🇧</span>
+                <h3>Inglés B1 — Intermediate</h3>
+                <p>Certifica la capacidad de comprender textos claros y producir discurso coherente sobre temas familiares e intereses personales.</p>
+                <ul class="cert-features">
+                    <li>Vocabulario intermedio: 2,500+ palabras</li>
+                    <li>Gramática: conditionals, passive voice, modals</li>
+                    <li>Speaking: debates, presentations, discussions</li>
+                    <li>Preparación Cambridge PET (Preliminary)</li>
+                </ul>
+                <span class="cert-level" style="background:rgba(13,71,161,.1);color:#0D47A1;">Nivel B1 · Cambridge PET</span>
+            </div>
+        </div>
+
+        <div class="cert-card reveal" style="transition-delay:.2s">
+            <div class="cert-top" style="background:linear-gradient(to right,#002868,#0D47A1);"></div>
+            <div class="cert-ribbon">Disponible</div>
+            <div class="cert-body">
+                <span class="cert-icon">🇬🇧</span>
+                <h3>Inglés B2 — Upper Intermediate</h3>
+                <p>Acredita la capacidad de interactuar con fluidez con hablantes nativos, comprender textos complejos y producir escritos detallados.</p>
+                <ul class="cert-features">
+                    <li>Vocabulario avanzado: 4,000+ palabras</li>
+                    <li>Gramática: advanced tenses, reported speech</li>
+                    <li>Academic writing y essay composition</li>
+                    <li>Preparación Cambridge FCE (First Certificate)</li>
+                </ul>
+                <span class="cert-level" style="background:rgba(13,71,161,.1);color:#002868;">Nivel B2 · Cambridge FCE 🎓</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ═══════ CERTIFICACIONES ITALIA ═══════ -->
+<section class="italy-section" id="cert-italia">
+    <div class="italy-inner">
+        <div class="section-header reveal" style="max-width:700px;margin-left:auto;margin-right:auto;margin-bottom:3.5rem;">
+            <span class="tag">🇮🇹 Alianza Internacional</span>
+            <h2>Certificaciones a nombre de <em>Italia</em></h2>
+            <p>Estamos trabajando en alianzas con instituciones educativas italianas para ofrecer certificados con reconocimiento europeo.</p>
+            <div style="margin-top:1.5rem;">
+                <span class="coming-badge">⏳ Próximamente — 2026</span>
+            </div>
+        </div>
+        <div class="italy-grid">
+
+            <div class="italy-card reveal" style="transition-delay:.05s">
+                <span class="cert-icon">🏛️</span>
+                <h3>Certificazione di Lingua Italiana</h3>
+                <p>Certificación de idioma italiano con niveles A1 a B2 según el Marco Común Europeo de Referencia (MCER).</p>
+                <ul class="cert-features">
+                    <li>Niveles A1, A2, B1 y B2</li>
+                    <li>Evaluación oral y escrita</li>
+                    <li>Reconocimiento en la Unión Europea</li>
+                </ul>
+                <span class="coming-badge" style="font-size:.65rem;">Próximamente</span>
+            </div>
+
+            <div class="italy-card reveal" style="transition-delay:.1s">
+                <span class="cert-icon">🎨</span>
+                <h3>Diploma di Arte e Cultura</h3>
+                <p>Diploma en apreciación artística y cultura italiana, avalado por academias de arte reconocidas en Italia.</p>
+                <ul class="cert-features">
+                    <li>Historia del Arte Italiano</li>
+                    <li>Proyectos creativos evaluados</li>
+                    <li>Portfolio artístico certificado</li>
+                </ul>
+                <span class="coming-badge" style="font-size:.65rem;">Próximamente</span>
+            </div>
+
+            <div class="italy-card reveal" style="transition-delay:.15s">
+                <span class="cert-icon">🔬</span>
+                <h3>Certificato STEM Internazionale</h3>
+                <p>Certificación en ciencias, tecnología, ingeniería y matemáticas con metodología italiana de excelencia.</p>
+                <ul class="cert-features">
+                    <li>Matemáticas y Física avanzada</li>
+                    <li>Proyectos de investigación</li>
+                    <li>Validez académica internacional</li>
+                </ul>
+                <span class="coming-badge" style="font-size:.65rem;">Próximamente</span>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ═══════ DESCUENTOS & PROMOCIONES ═══════ -->
+<div class="promo-section" id="promos">
+    <div class="section-header reveal">
+        <span class="tag">🏷️ Ofertas Exclusivas</span>
+        <h2>Descuentos &amp; <em>Promociones</em></h2>
+        <p>Aprovecha nuestras ofertas especiales para este ciclo académico 2026. ¡Cupos limitados!</p>
+    </div>
+    <div class="promo-grid">
+
+        <div class="promo-card reveal" style="transition-delay:.05s">
+            <div class="promo-banner" style="background:linear-gradient(135deg,var(--red),#E84060);">
+                <div class="promo-discount">30%<small>de Descuento</small></div>
+            </div>
+            <div class="promo-body">
+                <h3>🔥 Matrícula Anticipada</h3>
+                <p>Inscríbete antes del 15 de marzo y obtén un 30% de descuento en tu matrícula para cualquier nivel.</p>
+                <span class="promo-valid">📅 Válido hasta 15/03/2026</span>
+                <span class="promo-code" onclick="copyCode(this,'DM30EARLY')" title="Clic para copiar">DM30EARLY</span>
+            </div>
+        </div>
+
+        <div class="promo-card reveal" style="transition-delay:.1s">
+            <div class="promo-banner" style="background:linear-gradient(135deg,var(--navy),#1A3D9A);">
+                <div class="promo-discount">2×1<small>Segundo Hermano Gratis</small></div>
+            </div>
+            <div class="promo-body">
+                <h3>👨‍👩‍👧‍👦 Promo Familiar</h3>
+                <p>Inscribe a dos hermanos y el segundo obtiene matrícula gratuita. Aplica para todos los niveles y programas.</p>
+                <span class="promo-valid">📅 Todo el ciclo 2026</span>
+                <span class="promo-code" onclick="copyCode(this,'DMFAMILY26')" title="Clic para copiar">DMFAMILY26</span>
+            </div>
+        </div>
+
+        <div class="promo-card reveal" style="transition-delay:.15s">
+            <div class="promo-banner" style="background:linear-gradient(135deg,var(--green),#00B856);">
+                <div class="promo-discount">20%<small>Descuento Online</small></div>
+            </div>
+            <div class="promo-body">
+                <h3>💻 Preuniversitario Online</h3>
+                <p>20% de descuento especial en nuestro programa preuniversitario 100% online. Clases en vivo con los mejores docentes.</p>
+                <span class="promo-valid">📅 Válido hasta 30/04/2026</span>
+                <span class="promo-code" onclick="copyCode(this,'DMONLINE20')" title="Clic para copiar">DMONLINE20</span>
+            </div>
+        </div>
+
+        <div class="promo-card reveal" style="transition-delay:.2s">
+            <div class="promo-banner" style="background:linear-gradient(135deg,var(--gold),#F4C040);color:#3A2800;">
+                <div class="promo-discount" style="color:#3A2800;">15%<small style="color:#5A4200;">Dto. en Robótica</small></div>
+            </div>
+            <div class="promo-body">
+                <h3>🤖 Pack Tecnológico</h3>
+                <p>15% de descuento en el programa de Robótica + Kit de Arduino incluido. ¡Aprende programando desde el primer día!</p>
+                <span class="promo-valid">📅 Válido hasta 28/02/2026</span>
+                <span class="promo-code" onclick="copyCode(this,'DMROBOT15')" title="Clic para copiar">DMROBOT15</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ═══════ CTA ═══════ -->
+<div class="cta-block reveal" style="margin-bottom:5rem;">
+    <h2>¿Listo para certificar tu futuro? 🚀</h2>
+    <p>Consulta con nuestro equipo de admisiones y conoce el programa ideal para ti o tus hijos.</p>
+    <a href="index.html#nosotros" class="btn-cta">📞 Contactar Ahora →</a>
+</div>
+
+<!-- ═══════ FOOTER ═══════ -->
+<footer>
+    <div class="footer-grid">
+        <div class="footer-brand">
+            <h3>🎓 D&amp;M Academy</h3>
+            <p>Academia educativa de élite desde 2011. Metodología internacional inspirada en Perú, Italia y Estados Unidos.</p>
+        </div>
+        <div>
+            <h4>Certificaciones</h4>
+            <ul>
+                <li>Primaria</li>
+                <li>Secundaria</li>
+                <li>Preuniversitario</li>
+                <li>Robótica</li>
+                <li>🇮🇹 Italia — Pronto</li>
+            </ul>
+        </div>
+        <div>
+            <h4>Navegación</h4>
+            <ul>
+                <li><a href="index.html" style="color:inherit;text-decoration:none;">Inicio</a></li>
+                <li><a href="index2.html" style="color:inherit;text-decoration:none;">Cursos</a></li>
+                <li><a href="index3.html" style="color:inherit;text-decoration:none;">Tareas</a></li>
+                <li><a href="index4.html" style="color:inherit;text-decoration:none;">Certificaciones</a></li>
+            </ul>
+        </div>
+        <div class="footer-contact">
+            <h4>Contacto</h4>
+            <p>📍 Av. La Marina 2026, Lima</p>
+            <p>📧 <a href="mailto:info@dmacademy.edu.pe" style="color:#7B9FE8;text-decoration:none;">info@dmacademy.edu.pe</a></p>
+            <p>📞 +51 987 654 321</p>
+        </div>
+    </div>
+    <p class="footer-bottom">© 2026 D&amp;M Academy — Todos los derechos reservados</p>
+</footer>
+
+<script>
+/* ═══════ PARTICLES ═══════ */
+(function(){
+    const canvas = document.getElementById('globalCanvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, pts = [];
+    const COLORS = ['rgba(200,16,46,','rgba(0,146,70,','rgba(229,168,18,','rgba(0,40,104,','rgba(160,170,255,'];
+    function resize(){ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize); resize();
+    function Pt(){
+        this.reset = function(){
+            this.x=Math.random()*W; this.y=Math.random()*H;
+            this.sz=Math.random()*2.2+.4; this.vx=(Math.random()-.5)*.5; this.vy=(Math.random()-.5)*.5;
+            this.c=COLORS[Math.floor(Math.random()*COLORS.length)];
+            this.a=Math.random()*.32+.07; this.life=Math.random()*100; this.ml=Math.random()*220+100;
+        }; this.reset();
+    }
+    for(let i=0;i<160;i++) pts.push(new Pt());
+    let mx=-9999,my=-9999;
+    window.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+    window.addEventListener('mouseleave',()=>{mx=-9999;my=-9999;});
+    function draw(){
+        ctx.clearRect(0,0,W,H);
+        pts.forEach(p=>{
+            p.life++; if(p.life>p.ml){p.reset();p.life=0;return;}
+            const dx=p.x-mx,dy=p.y-my,d=Math.sqrt(dx*dx+dy*dy);
+            if(d<110){p.x+=(dx/d)*1.4;p.y+=(dy/d)*1.4;}
+            p.x+=p.vx;p.y+=p.vy;
+            if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;
+            if(p.y<-10)p.y=H+10;if(p.y>H+10)p.y=-10;
+            const fi=Math.min(p.life/28,1),fo=Math.min((p.ml-p.life)/28,1);
+            ctx.beginPath();ctx.arc(p.x,p.y,p.sz,0,Math.PI*2);
+            ctx.fillStyle=p.c+(p.a*fi*fo)+')';ctx.fill();
+        });
+        for(let i=0;i<pts.length;i++){
+            for(let j=i+1;j<pts.length;j++){
+                const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);
+                if(d<95){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);
+                ctx.strokeStyle='rgba(100,120,200,'+(0.055*(1-d/95))+')';ctx.lineWidth=.7;ctx.stroke();}
+            }
+        }
+        requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+/* ═══════ SCROLL REVEAL ═══════ */
+const revObs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:.12});
+document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el=>revObs.observe(el));
+
+/* ═══════ HEADER SCROLL ═══════ */
+window.addEventListener('scroll',()=>{
+    document.getElementById('mainHeader').classList.toggle('scrolled',window.scrollY>20);
+});
+
+/* ═══════ MOBILE MENU ═══════ */
+function toggleMenu(){
+    document.getElementById('hamburger').classList.toggle('open');
+    document.getElementById('mobileMenu').classList.toggle('open');
+    document.body.style.overflow = document.getElementById('mobileMenu').classList.contains('open')?'hidden':'';
+}
+function closeMenu(){
+    document.getElementById('hamburger').classList.remove('open');
+    document.getElementById('mobileMenu').classList.remove('open');
+    document.body.style.overflow='';
+}
+
+/* ═══════ COPY PROMO CODE ═══════ */
+function copyCode(el, code){
+    navigator.clipboard.writeText(code).then(()=>{
+        const orig = el.textContent;
+        el.textContent = '✓ ¡Código copiado!';
+        el.style.background = 'var(--green)';
+        el.style.color = 'white';
+        el.style.borderColor = 'var(--green)';
+        setTimeout(()=>{
+            el.textContent = orig;
+            el.style.background = '';
+            el.style.color = '';
+            el.style.borderColor = '';
+        }, 2000);
+    });
+}
+
+/* ═══════ REVEAL ON SCROLL ═══════ */
+const obs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+/* ═══════ CANVAS PARTICLES ═══════ */
+const c=document.getElementById('globalCanvas'),cx=c.getContext('2d');
+function rz(){c.width=innerWidth;c.height=innerHeight}rz();addEventListener('resize',rz);
+const pts=Array.from({length:35},()=>({x:Math.random()*c.width,y:Math.random()*c.height,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*2+.5,o:Math.random()*.12+.03}));
+function dr(){cx.clearRect(0,0,c.width,c.height);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=c.width;if(p.x>c.width)p.x=0;if(p.y<0)p.y=c.height;if(p.y>c.height)p.y=0;cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);cx.fillStyle=`rgba(0,40,104,${p.o})`;cx.fill()});requestAnimationFrame(dr)}dr();
+</script>
+<script src="lang.js"></script>
+</body>
+</html>

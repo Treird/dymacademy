@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D&amp;M Academy | Tareas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy:     #002868;
+            --navy-mid: #1A3D9A;
+            --red:      #C8102E;
+            --green:    #009246;
+            --cream:    #F7F8FC;
+            --dark-bg:  #071540;
+            --txt:      #111827;
+            --txt-l:    #6B7280;
+            --gold:     #E5A812;
+            --shadow:   0 14px 36px -8px rgba(0,0,0,.11);
+            --btn-grad: linear-gradient(135deg,#002868,#1A3D9A);
+        }
+        *,::before,::after { margin:0; padding:0; box-sizing:border-box; font-family:'Outfit',sans-serif; }
+        html { scroll-behavior:smooth; }
+        body { background:var(--cream); color:var(--txt); overflow-x:hidden; min-height:100vh; }
+
+        /* PARTICLES */
+        #globalCanvas { position:fixed; inset:0; width:100vw; height:100vh; z-index:0; pointer-events:none; }
+
+        /* REVEAL */
+        .reveal { opacity:0; transform:translateY(24px); transition:opacity .6s ease,transform .6s ease; }
+        .reveal.visible { opacity:1; transform:translateY(0); }
+
+        /* FLAG */
+        .flag-stripe { height:5px; background:linear-gradient(to right,var(--red) 0% 33.3%,white 33.3% 66.6%,var(--green) 66.6% 100%); position:relative; z-index:2; }
+
+        /* HEADER */
+        header { background:rgba(255,255,255,.97);backdrop-filter:blur(14px);border-bottom:1px solid rgba(0,40,104,.1);padding:.8rem 0;position:sticky;top:0;z-index:1000;transition:box-shadow .3s; }
+        header.scrolled { box-shadow:0 4px 24px rgba(0,40,104,.12); }
+        nav { max-width:1400px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:0 2rem; }
+        .logo { font-size:1.75rem;font-weight:900;color:var(--dark-bg);display:flex;align-items:center;gap:14px;text-decoration:none; }
+        .logo-img{height:100px;width:auto;border-radius:14px;object-fit:contain;transition:all .4s cubic-bezier(.25,.46,.45,.94);filter:drop-shadow(0 4px 16px rgba(0,40,104,.45)) drop-shadow(0 1px 3px rgba(0,0,0,.2));animation:logoFloat 4s ease-in-out infinite,logoShine 6s ease-in-out infinite}
+        .logo-img:hover{transform:scale(1.08) rotate(-2deg);filter:drop-shadow(0 8px 28px rgba(0,40,104,.6)) drop-shadow(0 2px 6px rgba(200,16,46,.3))}
+        .logo-brand{display:flex;flex-direction:column;line-height:1.1;position:relative;padding-bottom:10px}
+        .logo-brand::after{content:'';position:absolute;bottom:4px;left:0;width:100%;height:3px;border-radius:3px;background:linear-gradient(to right,#009246 33%,#fff 33% 66%,#CE2B37 66%)}
+        .logo-brand::before{content:'';position:absolute;bottom:0;left:0;width:100%;height:3px;border-radius:3px;background:linear-gradient(to right,#D91023 33%,#fff 33% 66%,#D91023 66%)}
+        .logo-brand .brand-dm{font-size:1.6rem;font-weight:900;color:var(--navy);letter-spacing:1px}
+        .logo-brand .brand-academy{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:3.5px;color:var(--text-light)}
+        header.scrolled .logo-brand .brand-dm{font-size:1.2rem}
+        header.scrolled .logo-brand .brand-academy{font-size:.6rem;letter-spacing:2.5px}
+        @keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+        @keyframes logoShine{0%,100%{filter:drop-shadow(0 4px 16px rgba(0,40,104,.45)) drop-shadow(0 1px 3px rgba(0,0,0,.2))}50%{filter:drop-shadow(0 4px 20px rgba(0,40,104,.55)) drop-shadow(0 2px 8px rgba(229,168,18,.25))}}
+        header.scrolled .logo-img{height:74px;animation:none}
+        .nav-links { display:flex;gap:.3rem;list-style:none;align-items:center; }
+        .nav-links > li { position:relative; padding-bottom:12px; margin-bottom:-12px; }
+        .nav-links > li > a { color:var(--txt);text-decoration:none;font-weight:600;font-size:.9rem;transition:color .25s;padding:.6rem .85rem;display:flex;align-items:center;gap:5px;border-radius:8px; }
+        .nav-links > li > a:visited { color:var(--txt); }
+        .nav-links > li > a:hover { color:var(--navy);background:rgba(0,40,104,.04); }
+        .nav-links > li > a .arrow { font-size:.55rem;transition:transform .3s;opacity:.5;color:inherit; }
+        .nav-links > li:hover > a .arrow { transform:rotate(180deg);opacity:1; }
+        .nav-link-active { color:var(--red) !important;font-weight:800 !important; }
+        .nav-dropdown { position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(8px);background:white;border-radius:16px;padding:1rem;box-shadow:0 20px 50px rgba(0,40,104,.18);border:1px solid rgba(0,40,104,.08);min-width:260px;opacity:0;visibility:hidden;transition:all .3s cubic-bezier(.165,.84,.44,1); }
+        .nav-links > li:hover .nav-dropdown { opacity:1;visibility:visible;transform:translateX(-50%) translateY(0); }
+        .nav-dropdown::before { content:'';position:absolute;top:-14px;left:0;right:0;height:14px; }
+        .nav-dropdown::after { content:'';position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:16px;height:8px;background:white;clip-path:polygon(50% 0%,0% 100%,100% 100%); }
+        .dd-item { display:flex;align-items:center;gap:12px;padding:.7rem 1rem;border-radius:10px;text-decoration:none;color:var(--txt);transition:all .2s;font-size:.88rem;font-weight:600; }
+        .dd-item:hover { background:rgba(0,40,104,.06);transform:translateX(4px); }
+        .dd-icon { width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0; }
+        .dd-item > div { display:flex;flex-direction:column; } .dd-item > div span { display:block;font-size:.7rem;color:var(--txt-l);font-weight:500;margin-top:2px; }
+        .dd-divider { height:1px;background:#f0f2f8;margin:.5rem .5rem; }
+        .nav-dropdown.wide { min-width:520px;display:grid;grid-template-columns:1fr 1fr; }
+        .nav-dropdown.wide .dd-divider { grid-column:1/-1; }
+        .nav-dropdown.wide .dd-header { grid-column:1/-1;padding:.3rem 1rem .1rem;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--txt-l); }
+        .nav-dropdown.mega { min-width:720px; display:grid; grid-template-columns:1fr 1fr 1fr; padding:.8rem; }
+        .nav-dropdown.mega .dd-divider { grid-column:1/-1; }
+        .nav-dropdown.mega .dd-header { grid-column:1/-1; padding:.3rem .8rem .1rem; font-size:.68rem; font-weight:800; text-transform:uppercase; letter-spacing:1.5px; color:var(--txt-l); }
+        .nav-dropdown.mega .dd-item { padding:.5rem .8rem; font-size:.82rem; gap:8px; }
+        .nav-dropdown.mega .dd-icon { width:30px; height:30px; border-radius:8px; font-size:.95rem; }
+        .nav-dropdown.mega .dd-item > div span { font-size:.65rem; }
+        .nav-btns { display:flex; align-items:center; gap:.6rem; }
+        .btn-portal { background:var(--btn-grad);color:white;padding:.6rem 1.3rem;border-radius:50px;font-weight:700;font-size:.85rem;text-decoration:none;border:none;cursor:pointer;transition:all .3s;display:inline-flex;align-items:center;gap:6px; }
+        .btn-portal:hover { transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,40,104,.35); }
+        .btn-inscribete { background:linear-gradient(135deg,var(--red),#E84060,#FF6B6B);color:white;padding:.7rem 1.6rem;border-radius:50px;font-weight:800;font-size:.9rem;text-decoration:none;border:none;cursor:pointer;box-shadow:0 4px 18px rgba(200,16,46,.4);transition:all .3s;display:inline-flex;align-items:center;gap:8px;position:relative;overflow:hidden;animation:ctaPulse 2.5s ease-in-out infinite; }
+        .btn-inscribete:hover { transform:translateY(-3px) scale(1.04);box-shadow:0 10px 32px rgba(200,16,46,.55); }
+        @keyframes ctaPulse { 0%,100%{box-shadow:0 4px 18px rgba(200,16,46,.4)} 50%{box-shadow:0 4px 28px rgba(200,16,46,.65),0 0 0 6px rgba(200,16,46,.12)} }
+        .btn-inscribete::before { content:'';position:absolute;top:0;left:-80%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);transform:skewX(-20deg);animation:btnShine 3s ease-in-out infinite; }
+        @keyframes btnShine { 0%{left:-80%} 100%{left:130%} }
+        .btn-inscribete .pulse-dot { width:8px;height:8px;border-radius:50%;background:white;animation:pulseDot 1.5s infinite; }
+        @keyframes pulseDot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.6)} }
+
+        /* Hamburger */
+        .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; padding:4px; }
+        .hamburger span { width:26px; height:3px; background:var(--dark-bg); border-radius:2px; transition:all .35s; display:block; }
+        .hamburger.open span:nth-child(1) { transform:translateY(8px) rotate(45deg); }
+        .hamburger.open span:nth-child(2) { opacity:0; }
+        .hamburger.open span:nth-child(3) { transform:translateY(-8px) rotate(-45deg); }
+        .mobile-menu { display:none; position:fixed; inset:0; z-index:999; background:rgba(7,21,64,.97); backdrop-filter:blur(14px); flex-direction:column; align-items:center; justify-content:center; gap:2.5rem; }
+        .mobile-menu.open { display:flex; animation:mfade .35s ease; }
+        @keyframes mfade { from{opacity:0;transform:scale(.96)} to{opacity:1;transform:scale(1)} }
+        .mobile-menu a { color:white; text-decoration:none; font-size:1.8rem; font-weight:900; }
+        .mobile-menu a:hover { color:var(--gold); }
+
+        /* PAGE HERO */
+        .page-hero {
+            background:linear-gradient(135deg,rgba(7,21,64,.97) 0%,rgba(13,34,96,.96) 55%,rgba(18,48,107,.95) 100%);
+            color:white; padding:4rem 2rem 6rem; text-align:center;
+            position:relative; z-index:1; overflow:hidden;
+        }
+        .page-hero::before { content:''; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at 20% 60%,rgba(0,146,70,.2) 0%,transparent 45%),radial-gradient(ellipse at 80% 20%,rgba(200,16,46,.18) 0%,transparent 45%); }
+        .page-hero-inner { max-width:700px; margin:0 auto; position:relative; z-index:1; }
+        .eyebrow { display:inline-block; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); color:rgba(255,255,255,.9); font-weight:700; text-transform:uppercase; letter-spacing:1.5px; font-size:.74rem; padding:6px 18px; border-radius:30px; margin-bottom:1.4rem; }
+        .page-hero h1 { font-size:3.2rem; font-weight:900; line-height:1.08; margin-bottom:1rem; }
+        .page-hero h1 em { font-style:normal; background:linear-gradient(135deg,var(--gold),#FFD770); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        .page-hero p { font-size:1.05rem; opacity:.75; line-height:1.7; margin-bottom:2rem; }
+        .hero-counters { display:flex; justify-content:center; gap:2.5rem; flex-wrap:wrap; }
+        .h-counter strong { display:block; font-size:2.2rem; font-weight:900; color:var(--gold); line-height:1; }
+        .h-counter span { font-size:.74rem; opacity:.7; text-transform:uppercase; letter-spacing:1px; }
+
+        /* WAVE */
+        .wave { height:5rem; background:var(--cream); clip-path:ellipse(55% 100% at 50% 100%); margin-top:-4.5rem; position:relative; z-index:2; }
+
+        /* MAIN LAYOUT */
+        .main-wrap { max-width:1300px; margin:0 auto; padding:2rem 2rem 6rem; position:relative; z-index:1; }
+
+        /* TASK HEADER ROW */
+        .tasks-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; flex-wrap:wrap; gap:1rem; }
+        .tasks-header h2 { font-size:1.6rem; font-weight:900; color:var(--dark-bg); }
+        .tasks-header h2 span { color:var(--red); }
+
+        /* ADD TASK BUTTON */
+        .btn-add {
+            background:linear-gradient(135deg,var(--red),#E84060);
+            color:white; padding:.8rem 1.8rem; border-radius:12px;
+            font-weight:800; font-size:.95rem; border:none; cursor:pointer;
+            box-shadow:0 6px 20px rgba(200,16,46,.35);
+            transition:all .3s; display:inline-flex; align-items:center; gap:8px;
+        }
+        .btn-add:hover { transform:translateY(-3px); box-shadow:0 12px 28px rgba(200,16,46,.5); }
+
+        /* FILTER BAR */
+        .filter-bar { display:flex; gap:.75rem; flex-wrap:wrap; margin-bottom:2rem; align-items:center; }
+        .filter-label { font-weight:800; font-size:.82rem; color:var(--txt-l); text-transform:uppercase; letter-spacing:1px; }
+        .f-pill { padding:.45rem 1.2rem; border-radius:30px; font-weight:700; font-size:.82rem; cursor:pointer; border:2px solid #dde4f0; background:white; color:var(--txt); transition:all .25s; }
+        .f-pill:hover { transform:translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,.1); }
+        .f-pill.active { color:white; border-color:transparent; }
+        .f-pill-all.active { background:var(--dark-bg); }
+        .f-pill-pend.active { background:var(--gold); color:#4A3000; }
+        .f-pill-done.active { background:var(--green); }
+        .f-pill-urg.active { background:var(--red); }
+
+        /* SUBJECT SECTIONS */
+        .subject-section { margin-bottom:2.5rem; }
+        .subject-header {
+            display:flex; align-items:center; gap:12px;
+            padding:.8rem 1.2rem; border-radius:14px;
+            margin-bottom:1rem; cursor:pointer;
+            transition:opacity .25s;
+            user-select:none;
+        }
+        .subject-header:hover { opacity:.88; }
+        .subj-icon { font-size:1.5rem; }
+        .subj-name { font-size:1.1rem; font-weight:900; color:white; flex:1; }
+        .subj-count { background:rgba(255,255,255,.25); color:white; padding:2px 10px; border-radius:20px; font-size:.76rem; font-weight:800; }
+        .subj-toggle { font-size:.9rem; color:rgba(255,255,255,.7); transition:transform .3s; }
+        .subject-header.collapsed .subj-toggle { transform:rotate(-90deg); }
+
+        /* TASK GRID */
+        .task-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:1rem; }
+        .task-grid.hidden { display:none; }
+
+        /* TASK CARD */
+        .task-card {
+            background:white; border-radius:16px;
+            box-shadow:0 4px 18px -4px rgba(0,0,0,.09);
+            border:1.5px solid rgba(0,0,0,.04);
+            padding:1.4rem; transition:all .3s;
+            position:relative; overflow:hidden;
+            animation:taskIn .4s ease both;
+        }
+        @keyframes taskIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+        .task-card:hover { transform:translateY(-4px); box-shadow:0 12px 32px -6px rgba(0,0,0,.14); }
+        .task-card.done { opacity:.65; }
+        .task-card.done .task-title { text-decoration:line-through; color:var(--txt-l); }
+        .task-card.hidden { display:none; }
+
+        /* Left accent bar */
+        .task-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:5px; border-radius:16px 0 0 16px; }
+        .task-card[data-priority="alta"]::before { background:var(--red); }
+        .task-card[data-priority="media"]::before { background:var(--gold); }
+        .task-card[data-priority="baja"]::before { background:var(--green); }
+
+        .task-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:.6rem; gap:.5rem; }
+        .task-title { font-size:1rem; font-weight:800; color:var(--dark-bg); line-height:1.3; flex:1; }
+        .task-actions { display:flex; gap:6px; flex-shrink:0; }
+
+        .task-btn {
+            width:30px; height:30px; border-radius:8px; border:none;
+            cursor:pointer; display:flex; align-items:center; justify-content:center;
+            font-size:.95rem; transition:all .2s;
+        }
+        .btn-complete { background:#f0faf4; color:var(--green); }
+        .btn-complete:hover { background:var(--green); color:white; transform:scale(1.1); }
+        .btn-delete { background:#fff0f2; color:var(--red); }
+        .btn-delete:hover { background:var(--red); color:white; transform:scale(1.1); }
+
+        .task-desc { font-size:.85rem; color:var(--txt-l); line-height:1.5; margin-bottom:.9rem; }
+
+        .task-meta { display:flex; gap:.6rem; flex-wrap:wrap; }
+        .task-tag { padding:3px 10px; border-radius:20px; font-size:.7rem; font-weight:800; text-transform:uppercase; letter-spacing:.4px; }
+        .tag-urg { background:rgba(200,16,46,.1); color:var(--red); }
+        .tag-med { background:rgba(229,168,18,.12); color:#9A6A00; }
+        .tag-low { background:rgba(0,146,70,.1); color:var(--green); }
+        .task-date { font-size:.75rem; color:var(--txt-l); font-weight:600; display:flex; align-items:center; gap:4px; }
+        .task-date.overdue { color:var(--red); font-weight:800; }
+
+        /* EMPTY STATE */
+        .empty-state { text-align:center; padding:3.5rem 2rem; color:var(--txt-l); display:none; }
+        .empty-state .empty-icon { font-size:3.5rem; margin-bottom:1rem; display:block; }
+        .empty-state h3 { font-size:1.3rem; font-weight:800; margin-bottom:.5rem; color:var(--txt); }
+
+        /* MODAL ADD TASK */
+        .modal-overlay { position:fixed; inset:0; background:rgba(7,21,64,.55); backdrop-filter:blur(6px); z-index:2000; display:flex; align-items:center; justify-content:center; padding:1.5rem; opacity:0; pointer-events:none; transition:opacity .35s; }
+        .modal-overlay.open { opacity:1; pointer-events:all; }
+        .modal {
+            background:white; border-radius:24px; padding:2.5rem;
+            width:100%; max-width:520px;
+            box-shadow:0 32px 80px rgba(0,0,0,.22);
+            transform:translateY(30px) scale(.97);
+            transition:transform .35s cubic-bezier(.175,.885,.32,1.275);
+            position:relative;
+        }
+        .modal-overlay.open .modal { transform:translateY(0) scale(1); }
+        .modal h3 { font-size:1.5rem; font-weight:900; color:var(--dark-bg); margin-bottom:1.6rem; }
+        .modal-close { position:absolute; top:1.4rem; right:1.6rem; background:rgba(0,0,0,.06); border:none; width:36px; height:36px; border-radius:10px; cursor:pointer; font-size:1.1rem; display:flex; align-items:center; justify-content:center; transition:background .2s; }
+        .modal-close:hover { background:rgba(200,16,46,.1); color:var(--red); }
+
+        .form-row { margin-bottom:1.2rem; }
+        .form-row label { display:block; font-weight:700; font-size:.85rem; color:var(--txt); margin-bottom:.4rem; text-transform:uppercase; letter-spacing:.5px; }
+        .form-row input, .form-row select, .form-row textarea {
+            width:100%; padding:.75rem 1rem; border:2px solid #dde4f0;
+            border-radius:12px; font-family:'Outfit',sans-serif;
+            font-size:.95rem; color:var(--txt);
+            transition:border-color .25s;
+            outline:none;
+        }
+        .form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color:var(--navy); }
+        .form-row textarea { resize:vertical; min-height:80px; }
+        .form-row-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+        .btn-submit { width:100%; background:var(--btn-grad); color:white; padding:1rem; border-radius:12px; font-weight:800; font-size:1rem; border:none; cursor:pointer; box-shadow:0 6px 18px rgba(0,40,104,.3); transition:all .3s; margin-top:.5rem; }
+        .btn-submit:hover { transform:translateY(-2px); box-shadow:0 12px 28px rgba(0,40,104,.45); }
+
+        /* PROGRESS OVERVIEW */
+        .overview-bar {
+            background:white; border-radius:20px; padding:2rem 2.5rem;
+            box-shadow:var(--shadow); margin-bottom:2.5rem;
+            display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+            gap:1.5rem; position:relative; overflow:hidden;
+        }
+        .overview-bar::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(to right,var(--red),var(--gold),var(--green)); }
+        .ov-item { text-align:center; }
+        .ov-num { font-size:2.4rem; font-weight:900; line-height:1; margin-bottom:.3rem; }
+        .ov-label { font-size:.78rem; color:var(--txt-l); text-transform:uppercase; letter-spacing:1px; font-weight:600; }
+
+        /* Global progress bar */
+        .global-prog { margin-top:1.5rem; }
+        .global-prog-header { display:flex; justify-content:space-between; font-size:.82rem; font-weight:700; color:var(--txt-l); margin-bottom:.5rem; }
+        .global-track { height:10px; background:#EDF0F8; border-radius:10px; overflow:hidden; }
+        .global-fill { height:100%; background:linear-gradient(to right,var(--navy),var(--green)); border-radius:10px; transition:width 1s ease; }
+
+        /* TOAST */
+        .toast { position:fixed; bottom:2rem; left:50%; transform:translateX(-50%) translateY(100px); background:var(--dark-bg); color:white; padding:.85rem 2rem; border-radius:30px; font-weight:700; font-size:.9rem; box-shadow:0 10px 30px rgba(0,0,0,.25); z-index:3000; transition:transform .4s cubic-bezier(.175,.885,.32,1.275); display:flex; align-items:center; gap:8px; }
+        .toast.show { transform:translateX(-50%) translateY(0); }
+
+        /* COOKIE */
+        .cookie-banner { position:fixed; bottom:-200px; left:50%; transform:translateX(-50%); width:calc(100% - 4rem); max-width:780px; background:var(--dark-bg); color:white; border-radius:20px; padding:1.4rem 2rem; box-shadow:0 -4px 40px rgba(0,0,0,.3); z-index:9998; display:flex; align-items:center; gap:1.5rem; flex-wrap:wrap; border:1px solid rgba(255,255,255,.08); transition:bottom .6s cubic-bezier(.175,.885,.32,1.275); }
+        .cookie-banner.show { bottom:2rem; }
+        .cookie-icon { font-size:2rem; flex-shrink:0; }
+        .cookie-text { flex:1; min-width:180px; }
+        .cookie-text h4 { font-size:.95rem; font-weight:800; margin-bottom:.2rem; }
+        .cookie-text p { font-size:.8rem; opacity:.65; line-height:1.5; }
+        .cookie-text a { color:var(--gold); text-decoration:none; }
+        .cookie-btns { display:flex; gap:.75rem; flex-shrink:0; }
+        .btn-accept { background:var(--green); color:white; padding:.6rem 1.4rem; border-radius:10px; font-weight:800; border:none; cursor:pointer; font-size:.85rem; transition:all .25s; }
+        .btn-accept:hover { background:#00B856; transform:translateY(-2px); }
+        .btn-decline { background:transparent; color:rgba(255,255,255,.6); padding:.6rem 1.2rem; border-radius:10px; font-weight:700; border:1px solid rgba(255,255,255,.2); cursor:pointer; font-size:.85rem; transition:all .25s; }
+        .btn-decline:hover { color:white; border-color:white; }
+
+        /* FOOTER */
+        footer { background:var(--dark-bg); color:white; text-align:center; padding:2rem; font-size:.84rem; position:relative; z-index:1; }
+        footer a { color:#7B9FE8; text-decoration:none; font-weight:700; }
+        footer a:hover { color:white; }
+
+        /* RESPONSIVE */
+        @media(max-width:768px) {
+            .nav-links { display:none; }
+            .hamburger { display:flex; }
+            .btn-inscribete.desktop-only,.btn-portal.desktop-only { display:none; }
+            .task-grid { grid-template-columns:1fr; }
+            .form-row-grid { grid-template-columns:1fr; }
+            .page-hero h1 { font-size:2.4rem; }
+            .overview-bar { grid-template-columns:repeat(2,1fr); padding:1.5rem; }
+            .cookie-banner { width:calc(100% - 2rem); flex-direction:column; gap:1rem; }
+            .cookie-btns { width:100%; }
+            .btn-accept,.btn-decline { flex:1; text-align:center; }
+        }
+        @media(max-width:480px) {
+            nav { padding:0 1.2rem; }
+            .main-wrap { padding:1.5rem 1.2rem 5rem; }
+            .page-hero { padding:3rem 1.2rem 5rem; }
+        }
+    
+        /* Language Toggle */
+        .lang-switch{display:flex;align-items:center;gap:3px;margin-right:.5rem;}
+        .lang-btn{width:32px;height:24px;border-radius:6px;border:2px solid #e5e9f2;background:white;cursor:pointer;font-size:.7rem;font-weight:800;color:var(--txt-l);transition:all .25s;padding:0;display:flex;align-items:center;justify-content:center;}
+        .lang-btn:hover{border-color:var(--navy);color:var(--navy);}
+        .lang-btn.active{border-color:var(--navy);background:var(--navy);color:white;}
+    </style>
+</head>
+<body data-page="index3">
+
+<!-- PARTICLES -->
+<canvas id="globalCanvas"></canvas>
+
+<div class="flag-stripe"></div>
+
+<!-- HEADER -->
+<header id="mainHdr">
+    <nav>
+        <a href="index.html" class="logo"><img src="logo.png" alt="D&amp;M Academy" class="logo-img"><div class="logo-brand"><span class="brand-dm">D&amp;M</span><span class="brand-academy">Academy</span></div></a>
+        <ul class="nav-links">
+            <li><a href="index.html">Inicio</a></li>
+            <!-- ACADEMIA dropdown -->
+            <li>
+                <a href="index.html#nosotros">Academia <span class="arrow">▼</span></a>
+                <div class="nav-dropdown">
+                    <a href="index.html#nosotros" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">🏫</span><div>Sobre Nosotros<span>Misión, visión y metas</span></div></a>
+                    <a href="index.html#testimonios" class="dd-item"><span class="dd-icon" style="background:rgba(229,168,18,.1);">⭐</span><div>Testimonios<span>Lo que dicen las familias</span></div></a>
+                    <a href="index4.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">🏅</span><div>Certificaciones<span>Academia &amp; Italia</span></div></a>
+                    <a href="index4.html#promos" class="dd-item"><span class="dd-icon" style="background:rgba(229,168,18,.1);">🏷️</span><div>Promociones<span>Descuentos y ofertas</span></div></a>
+                    <div class="dd-divider"></div>
+                    <a href="index8.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">📗</span><div>Programa Primaria<span>Metodología, docentes y beneficios</span></div></a>
+                    <a href="index9.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">📘</span><div>Programa Secundaria<span>Metodología, docentes y beneficios</span></div></a>
+                    <div class="dd-divider"></div>
+                    <a href="index.html#horarios" class="dd-item"><span class="dd-icon" style="background:rgba(200,16,46,.08);">📅</span><div>Horarios 2026<span>Agenda semanal completa</span></div></a>
+                </div>
+            </li>
+            <!-- CURSOS mega dropdown -->
+            <li>
+                <a href="index2.html">Cursos <span class="arrow">▼</span></a>
+                <div class="nav-dropdown mega">
+                    <span class="dd-header">📗 Primaria</span>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">➕</span><div>Matemática<span>Aritmética y geometría</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">🇬🇧</span><div>Inglés Básico<span>Metodología inmersiva</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">🇮🇹</span><div>Italiano Básico<span>Cultura italiana</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(123,63,190,.08);">📖</span><div>Comprensión Lectora<span>Lectura y análisis</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(229,168,18,.1);">🤖</span><div>Robótica<span>LEGO WeDo &amp; Arduino</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(229,168,18,.1);">🎨</span><div>Arte<span>Dibujo, pintura y más</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,119,182,.08);">💻</span><div>Informática<span>Ofimática y Scratch</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(139,105,20,.08);">🏛️</span><div>Historia Universal<span>Civilizaciones y más</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(107,33,168,.08);">✝️</span><div>Religión<span>Valores y fe</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(21,101,192,.08);">✍️</span><div>Caligrafía y Ortografía<span>Escritura y reglas</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(198,40,40,.08);">🎤</span><div>Oratoria<span>Expresión oral</span></div></a>
+                    <div class="dd-divider"></div>
+                    <span class="dd-header">📘 Secundaria</span>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(29,59,168,.08);">🔣</span><div>Álgebra<span>Ecuaciones y polinomios</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(124,58,237,.08);">📏</span><div>Trigonometría<span>Razones y funciones</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(180,83,9,.08);">📐</span><div>Geometría<span>Plana y del espacio</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(200,16,46,.08);">⚛️</span><div>Física<span>Mecánica y ondas</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(14,124,97,.08);">🧪</span><div>Química General<span>Estequiometría y lab</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">🇮🇹</span><div>Italiano A1–B2<span>Preparación CILS</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(27,94,32,.08);">🇬🇧</span><div>Inglés A1–B2<span>Certificaciones Cambridge</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(123,63,190,.08);">📚</span><div>Literatura<span>Universal y peruana</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(139,105,20,.08);">🏛️</span><div>Historia Universal<span>Contemporánea</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(220,38,38,.08);">✍️</span><div>Comprensión y Redacción<span>Razonamiento verbal</span></div></a>
+                    <a href="index2.html" class="dd-item"><span class="dd-icon" style="background:rgba(13,71,161,.08);">💻</span><div>Programación<span>HTML, CSS, JS &amp; Python</span></div></a>
+                </div>
+            </li>
+            <!-- BIBLIOTECA dropdown -->
+            <li>
+                <a href="index6.html">Biblioteca <span class="arrow">▼</span></a>
+                <div class="nav-dropdown">
+                    <a href="index6.html#primaria" class="dd-item"><span class="dd-icon" style="background:rgba(0,146,70,.08);">📗</span><div>Primaria<span>Libros para 1° a 6° grado</span></div></a>
+                    <a href="index6.html#secundaria" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">📘</span><div>Secundaria<span>Textos de 1° a 5° año</span></div></a>
+                </div>
+            </li>
+            <!-- RECURSOS dropdown -->
+            <li>
+                <a href="javascript:void(0)" class="nav-link-active">Recursos <span class="arrow">▼</span></a>
+                <div class="nav-dropdown">
+                    <a href="index3.html" class="dd-item"><span class="dd-icon" style="background:rgba(200,16,46,.08);">📋</span><div>Tareas<span>Panel de seguimiento</span></div></a>
+                    <div class="dd-divider"></div>
+                    <a href="index.html#contacto" class="dd-item"><span class="dd-icon" style="background:rgba(0,40,104,.08);">📞</span><div>Contacto<span>WhatsApp &amp; Email</span></div></a>
+                </div>
+            </li>
+        </ul>
+        <div class="lang-switch"><button class="lang-btn active" data-l="es" onclick="setLang('es')">ES</button><button class="lang-btn" data-l="en" onclick="setLang('en')">EN</button><button class="lang-btn" data-l="it" onclick="setLang('it')">IT</button></div>
+        <div class="nav-btns"><a href="index7.html" class="btn-portal desktop-only">🔐 Portal</a><a href="index5.html" class="btn-inscribete desktop-only"><span class="pulse-dot"></span> Inscríbete</a></div>
+        <div class="hamburger" id="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+    </nav>
+</header>
+<div class="mobile-menu" id="mobileMenu">
+    <a href="index.html" onclick="closeMenu()">Inicio</a>
+    <a href="index.html#nosotros" onclick="closeMenu()">Academia</a>
+    <a href="index2.html" onclick="closeMenu()">📚 Cursos</a>
+    <a href="index6.html" onclick="closeMenu()">📖 Biblioteca</a>
+    <a href="index3.html" onclick="closeMenu()" style="color:var(--gold);">📋 Tareas</a>
+    <a href="index4.html" onclick="closeMenu()">🏅 Certificaciones</a>
+    <a href="index7.html" onclick="closeMenu()" style="color:#E5A812;">🔐 Portal D&amp;M</a>
+    <a href="index5.html" onclick="closeMenu()">🚀 Inscríbete</a>
+</div>
+
+<!-- PAGE HERO -->
+<section class="page-hero">
+    <div class="page-hero-inner">
+        <span class="eyebrow">📋 Panel de Tareas</span>
+        <h1>Mis <em>Tareas</em></h1>
+        <p>Organiza todas tus asignaciones por materia, prioridad y fecha de entrega. Lleva el control de tu avance académico.</p>
+        <div class="hero-counters">
+            <div class="h-counter"><strong id="countTotal">0</strong><span>Total</span></div>
+            <div class="h-counter"><strong id="countPend">0</strong><span>Pendientes</span></div>
+            <div class="h-counter"><strong id="countDone">0</strong><span>Completadas</span></div>
+            <div class="h-counter"><strong id="countUrg">0</strong><span>Urgentes</span></div>
+        </div>
+    </div>
+</section>
+<div class="wave"></div>
+
+<!-- MAIN -->
+<div class="main-wrap">
+
+    <!-- OVERVIEW -->
+    <div class="overview-bar reveal" id="overviewBar">
+        <div class="ov-item"><div class="ov-num" style="color:var(--navy);" id="ov-total">0</div><div class="ov-label">Tareas Total</div></div>
+        <div class="ov-item"><div class="ov-num" style="color:var(--gold);" id="ov-pend">0</div><div class="ov-label">Pendientes</div></div>
+        <div class="ov-item"><div class="ov-num" style="color:var(--green);" id="ov-done">0</div><div class="ov-label">Completadas</div></div>
+        <div class="ov-item"><div class="ov-num" style="color:var(--red);" id="ov-urg">0</div><div class="ov-label">Urgentes</div></div>
+        <div class="ov-item" style="grid-column:1/-1;">
+            <div class="global-prog">
+                <div class="global-prog-header"><span>Progreso General</span><span id="progPct">0%</span></div>
+                <div class="global-track"><div class="global-fill" id="globalFill" style="width:0%;"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEADER + ADD -->
+    <div class="tasks-header reveal">
+        <h2>Tablero de <span>Tareas</span></h2>
+        <button class="btn-add" onclick="openModal()">＋ Nueva Tarea</button>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="filter-bar reveal">
+        <span class="filter-label">Ver:</span>
+        <span class="f-pill f-pill-all active" onclick="filterTasks('all',this)">Todas</span>
+        <span class="f-pill f-pill-pend" onclick="filterTasks('pendiente',this)">⏳ Pendientes</span>
+        <span class="f-pill f-pill-done" onclick="filterTasks('completada',this)">✅ Completadas</span>
+        <span class="f-pill f-pill-urg" onclick="filterTasks('urgente',this)">🔴 Urgentes</span>
+    </div>
+
+    <!-- TASK CONTAINER (generated by JS) -->
+    <div id="taskContainer"></div>
+
+    <div class="empty-state" id="emptyState">
+        <span class="empty-icon">📭</span>
+        <h3>Sin tareas en esta vista</h3>
+        <p>Usa el botón "Nueva Tarea" para agregar una tarea o cambia el filtro.</p>
+    </div>
+
+</div><!-- /main-wrap -->
+
+<!-- FOOTER -->
+<footer>
+    <p>© 2026 D&amp;M Academy &nbsp;|&nbsp; <a href="index.html">← Inicio</a> &nbsp;|&nbsp; <a href="index2.html">Cursos</a></p>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+    <div class="modal">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <h3>➕ Nueva Tarea</h3>
+        <div class="form-row">
+            <label>Título de la tarea *</label>
+            <input type="text" id="taskTitle" placeholder="Ej: Resolver ejercicios del capítulo 5" maxlength="80">
+        </div>
+        <div class="form-row">
+            <label>Descripción</label>
+            <textarea id="taskDesc" placeholder="Detalles adicionales de la tarea..."></textarea>
+        </div>
+        <div class="form-row-grid">
+            <div class="form-row" style="margin:0">
+                <label>Materia *</label>
+                <select id="taskSubject">
+                    <option value="">— Seleccionar —</option>
+                    <optgroup label="🟢 Primaria">
+                        <option value="Arte">🎨 Arte</option>
+                        <option value="Matemática">➕ Matemática</option>
+                        <option value="Comprensión Lectora">📖 Comprensión Lectora</option>
+                        <option value="Inglés">🇬🇧 Inglés</option>
+                        <option value="Informática">💻 Informática</option>
+                        <option value="Robótica">🤖 Robótica</option>
+                    </optgroup>
+                    <optgroup label="🔵 Secundaria">
+                        <option value="Álgebra">🔣 Álgebra</option>
+                        <option value="Trigonometría">📐 Trigonometría</option>
+                        <option value="Geometría">📏 Geometría</option>
+                        <option value="Física">⚛️ Física</option>
+                        <option value="Literatura">📚 Literatura</option>
+                        <option value="Historia Universal">🌍 Historia Universal</option>
+                        <option value="Comprensión y Redacción">✍️ Comprensión y Redacción</option>
+                    </optgroup>
+                </select>
+            </div>
+            <div class="form-row" style="margin:0">
+                <label>Prioridad</label>
+                <select id="taskPriority">
+                    <option value="baja">🟢 Baja</option>
+                    <option value="media" selected>🟡 Media</option>
+                    <option value="alta">🔴 Alta (Urgente)</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <label>Fecha de Entrega</label>
+            <input type="date" id="taskDate">
+        </div>
+        <button class="btn-submit" onclick="addTask()">✓ Agregar Tarea</button>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- COOKIE -->
+<div class="cookie-banner" id="cookieBanner">
+    <div class="cookie-icon">🍪</div>
+    <div class="cookie-text">
+        <h4>Usamos cookies para guardar tus tareas</h4>
+        <p>Guardamos tus tareas en el almacenamiento local de tu navegador. <a href="#">Más información</a></p>
+    </div>
+    <div class="cookie-btns">
+        <button class="btn-accept" onclick="acceptCookies()">✓ Aceptar</button>
+        <button class="btn-decline" onclick="declineCookies()">Solo esenciales</button>
+    </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════
+   GLOBAL FULL-PAGE PARTICLES
+═══════════════════════════════════ */
+(function(){
+    const canvas = document.getElementById('globalCanvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, pts = [];
+    const COLORS = ['rgba(200,16,46,','rgba(0,146,70,','rgba(229,168,18,','rgba(0,40,104,','rgba(150,160,255,'];
+    function resize(){ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize); resize();
+    function Pt(){ this.reset = function(){ this.x=Math.random()*W; this.y=Math.random()*H; this.sz=Math.random()*2+.4; this.vx=(Math.random()-.5)*.5; this.vy=(Math.random()-.5)*.5; this.c=COLORS[Math.floor(Math.random()*COLORS.length)]; this.a=Math.random()*.3+.07; this.life=Math.random()*120; this.ml=Math.random()*200+100; }; this.reset(); }
+    for(let i=0;i<160;i++) pts.push(new Pt());
+    let mx=-9999, my=-9999;
+    window.addEventListener('mousemove',e=>{ mx=e.clientX; my=e.clientY; });
+    function draw(){
+        ctx.clearRect(0,0,W,H);
+        pts.forEach(p=>{
+            p.life++;
+            if(p.life>p.ml){ p.reset(); p.life=0; return; }
+            const dx=p.x-mx, dy=p.y-my, d=Math.sqrt(dx*dx+dy*dy);
+            if(d<100){ p.x+=(dx/d)*1.2; p.y+=(dy/d)*1.2; }
+            p.x+=p.vx; p.y+=p.vy;
+            if(p.x<-10) p.x=W+10; if(p.x>W+10) p.x=-10;
+            if(p.y<-10) p.y=H+10; if(p.y>H+10) p.y=-10;
+            const fi=Math.min(p.life/25,1), fo=Math.min((p.ml-p.life)/25,1);
+            ctx.beginPath(); ctx.arc(p.x,p.y,p.sz,0,Math.PI*2);
+            ctx.fillStyle=p.c+(p.a*fi*fo)+')'; ctx.fill();
+        });
+        for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++){
+            const dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y, d=Math.sqrt(dx*dx+dy*dy);
+            if(d<95){ ctx.beginPath(); ctx.moveTo(pts[i].x,pts[i].y); ctx.lineTo(pts[j].x,pts[j].y); ctx.strokeStyle='rgba(100,120,200,'+(0.055*(1-d/95))+')'; ctx.lineWidth=.7; ctx.stroke(); }
+        }
+        requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+/* ═══════════════════════════════════
+   TASK DATA & CONFIG
+═══════════════════════════════════ */
+const SUBJECT_CONFIG = {
+    'Arte':                  { icon:'🎨', color:'linear-gradient(135deg,#D84315,#FF7043)', level:'primaria' },
+    'Matemática':            { icon:'➕', color:'linear-gradient(135deg,#002868,#1A3D9A)', level:'primaria' },
+    'Comprensión Lectora':   { icon:'📖', color:'linear-gradient(135deg,#7B3FBE,#A855F7)', level:'primaria' },
+    'Inglés':                { icon:'🇬🇧', color:'linear-gradient(135deg,#009246,#00B856)', level:'primaria' },
+    'Informática':           { icon:'💻', color:'linear-gradient(135deg,#0077B6,#00B4D8)', level:'primaria' },
+    'Robótica':              { icon:'🤖', color:'linear-gradient(135deg,#E5A812,#F4C040)', level:'primaria' },
+    'Álgebra':               { icon:'🔣', color:'linear-gradient(135deg,#1D3BA8,#3B5FCC)', level:'secundaria' },
+    'Trigonometría':         { icon:'📐', color:'linear-gradient(135deg,#0C5D8A,#0099CC)', level:'secundaria' },
+    'Geometría':             { icon:'📏', color:'linear-gradient(135deg,#0D7A5E,#00B894)', level:'secundaria' },
+    'Física':                { icon:'⚛️', color:'linear-gradient(135deg,#C8102E,#E84060)', level:'secundaria' },
+    'Literatura':            { icon:'📚', color:'linear-gradient(135deg,#7B3FBE,#A855F7)', level:'secundaria' },
+    'Historia Universal':    { icon:'🌍', color:'linear-gradient(135deg,#92400E,#D97706)', level:'secundaria' },
+    'Comprensión y Redacción': { icon:'✍️', color:'linear-gradient(135deg,#1E3A5F,#2E5FA3)', level:'secundaria' },
+};
+
+// Default starter tasks
+const DEFAULT_TASKS = [
+    { id:'t1', title:'Resolver ejercicios Capítulo 3', desc:'Ejercicios del libro de álgebra: páginas 45–52. Mostrar todos los pasos.', subject:'Álgebra', priority:'alta', date:'2026-02-20', status:'pendiente' },
+    { id:'t2', title:'Leer "Cien años de soledad" – Cap. 1–3', desc:'Tomar apuntes sobre los personajes principales y el contexto histórico.', subject:'Literatura', priority:'media', date:'2026-02-22', status:'pendiente' },
+    { id:'t3', title:'Proyecto de robótica: robot seguidor de línea', desc:'Construir y programar el robot para la presentación del viernes.', subject:'Robótica', priority:'alta', date:'2026-02-21', status:'pendiente' },
+    { id:'t4', title:'Investigación: Revolución Francesa', desc:'Redactar 2 páginas sobre las causas y consecuencias. Incluir bibliografía.', subject:'Historia Universal', priority:'media', date:'2026-02-25', status:'pendiente' },
+    { id:'t5', title:'Vocabulario Unit 4 – Inglés', desc:'Aprender las 30 palabras de vocabulario y practicar pronunciación.', subject:'Inglés', priority:'baja', date:'2026-02-26', status:'completada' },
+    { id:'t6', title:'Identidades trigonométricas – Práctica', desc:'Demostrar las 10 identidades del cuestionario entregado en clase.', subject:'Trigonometría', priority:'alta', date:'2026-02-19', status:'pendiente' },
+    { id:'t7', title:'Dibujo de perspectiva – Arte', desc:'Dibujar una calle usando perspectiva de un punto de fuga. Tamaño A4.', subject:'Arte', priority:'baja', date:'2026-02-28', status:'completada' },
+    { id:'t8', title:'Problemas de cinemática – Física', desc:'Resolver los problemas 1 al 8 del capítulo de movimiento rectilíneo.', subject:'Física', priority:'media', date:'2026-02-24', status:'pendiente' },
+    { id:'t9', title:'Ensayo argumentativo – Redacción', desc:'Escribir un ensayo de 400 palabras sobre el cambio climático y sus soluciones.', subject:'Comprensión y Redacción', priority:'media', date:'2026-02-23', status:'pendiente' },
+];
+
+let tasks = JSON.parse(localStorage.getItem('dm_tasks') || 'null') || JSON.parse(JSON.stringify(DEFAULT_TASKS));
+let currentFilter = 'all';
+let collapsedSections = JSON.parse(localStorage.getItem('dm_collapsed') || '{}');
+
+function saveTasks(){ localStorage.setItem('dm_tasks', JSON.stringify(tasks)); }
+
+/* ═══════════════════════════════════
+   RENDER
+═══════════════════════════════════ */
+function render(){
+    const container = document.getElementById('taskContainer');
+    container.innerHTML = '';
+
+    // Group by subject
+    const bySubject = {};
+    tasks.forEach(t => {
+        if (!bySubject[t.subject]) bySubject[t.subject] = [];
+        bySubject[t.subject].push(t);
+    });
+
+    let visibleCount = 0;
+
+    // Sort subjects: primaria first, then secundaria
+    const sorted = Object.keys(bySubject).sort((a,b) => {
+        const la = SUBJECT_CONFIG[a]?.level || 'z';
+        const lb = SUBJECT_CONFIG[b]?.level || 'z';
+        return la.localeCompare(lb) || a.localeCompare(b);
+    });
+
+    sorted.forEach(subject => {
+        const subTasks = bySubject[subject].filter(t => {
+            if (currentFilter === 'all') return true;
+            if (currentFilter === 'pendiente') return t.status === 'pendiente';
+            if (currentFilter === 'completada') return t.status === 'completada';
+            if (currentFilter === 'urgente') return t.priority === 'alta' && t.status === 'pendiente';
+            return true;
+        });
+
+        if (subTasks.length === 0) return;
+        visibleCount += subTasks.length;
+
+        const cfg = SUBJECT_CONFIG[subject] || { icon:'📌', color:'linear-gradient(135deg,#555,#888)', level:'primaria' };
+        const isCollapsed = collapsedSections[subject] || false;
+        const levelBadge = cfg.level === 'primaria' ? '🟢 Primaria' : '🔵 Secundaria';
+        const doneCount = subTasks.filter(t=>t.status==='completada').length;
+
+        const sec = document.createElement('div');
+        sec.className = 'subject-section reveal';
+        sec.innerHTML = `
+            <div class="subject-header${isCollapsed?' collapsed':''}" style="background:${cfg.color};" onclick="toggleSection('${subject}')">
+                <span class="subj-icon">${cfg.icon}</span>
+                <span class="subj-name">${subject} <small style="opacity:.6;font-size:.72rem;font-weight:600;">${levelBadge}</small></span>
+                <span class="subj-count">${doneCount}/${subTasks.length} ✓</span>
+                <span class="subj-toggle">▼</span>
+            </div>
+            <div class="task-grid${isCollapsed?' hidden':''}" id="grid-${subject.replace(/\s+/g,'_')}">
+                ${subTasks.map((t,i) => renderCard(t, i)).join('')}
+            </div>
+        `;
+        container.appendChild(sec);
+        setTimeout(() => sec.classList.add('visible'), 50 + visibleCount * 20);
+    });
+
+    document.getElementById('emptyState').style.display = visibleCount === 0 ? 'block' : 'none';
+    updateCounters();
+}
+
+function renderCard(t, i){
+    const cfg = SUBJECT_CONFIG[t.subject] || {};
+    const isOverdue = t.date && new Date(t.date) < new Date() && t.status !== 'completada';
+    const dateLabel = t.date ? formatDate(t.date) : '';
+    const tagClass = t.priority==='alta'?'tag-urg':t.priority==='media'?'tag-med':'tag-low';
+    const tagLabel = t.priority==='alta'?'🔴 Urgente':t.priority==='media'?'🟡 Media':'🟢 Baja';
+    return `
+        <div class="task-card${t.status==='completada'?' done':''}" data-id="${t.id}" data-priority="${t.priority}" style="animation-delay:${i*0.05}s">
+            <div class="task-top">
+                <div class="task-title">${t.title}</div>
+                <div class="task-actions">
+                    <button class="task-btn btn-complete" onclick="toggleTask('${t.id}')" title="${t.status==='completada'?'Marcar pendiente':'Completar'}">${t.status==='completada'?'↩':'✓'}</button>
+                    <button class="task-btn btn-delete" onclick="deleteTask('${t.id}')" title="Eliminar">🗑</button>
+                </div>
+            </div>
+            ${t.desc?`<div class="task-desc">${t.desc}</div>`:''}
+            <div class="task-meta">
+                <span class="task-tag ${tagClass}">${tagLabel}</span>
+                ${dateLabel?`<span class="task-date${isOverdue?' overdue':''}">📅 ${dateLabel}${isOverdue?' — VENCIDA':''}</span>`:''}
+            </div>
+        </div>
+    `;
+}
+
+function formatDate(d){
+    const [y,m,day] = d.split('-');
+    const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+    return `${parseInt(day)} ${months[parseInt(m)-1]} ${y}`;
+}
+
+function updateCounters(){
+    const total = tasks.length;
+    const pend  = tasks.filter(t=>t.status==='pendiente').length;
+    const done  = tasks.filter(t=>t.status==='completada').length;
+    const urg   = tasks.filter(t=>t.priority==='alta'&&t.status==='pendiente').length;
+    const pct   = total ? Math.round((done/total)*100) : 0;
+
+    ['countTotal','ov-total'].forEach(id => setNum(id, total));
+    ['countPend','ov-pend'].forEach(id => setNum(id, pend));
+    ['countDone','ov-done'].forEach(id => setNum(id, done));
+    ['countUrg','ov-urg'].forEach(id => setNum(id, urg));
+    document.getElementById('progPct').innerText = pct + '%';
+    document.getElementById('globalFill').style.width = pct + '%';
+}
+
+function setNum(id, n){
+    const el = document.getElementById(id);
+    if (el) el.innerText = n;
+}
+
+/* ═══════════════════════════════════
+   ACTIONS
+═══════════════════════════════════ */
+function toggleTask(id){
+    const t = tasks.find(t=>t.id===id);
+    if(!t) return;
+    t.status = t.status==='completada' ? 'pendiente' : 'completada';
+    saveTasks(); render();
+    showToast(t.status==='completada' ? '✅ Tarea completada!' : '⏳ Tarea marcada como pendiente');
+}
+
+function deleteTask(id){
+    tasks = tasks.filter(t=>t.id!==id);
+    saveTasks(); render();
+    showToast('🗑 Tarea eliminada');
+}
+
+function addTask(){
+    const title = document.getElementById('taskTitle').value.trim();
+    const desc  = document.getElementById('taskDesc').value.trim();
+    const subj  = document.getElementById('taskSubject').value;
+    const prior = document.getElementById('taskPriority').value;
+    const date  = document.getElementById('taskDate').value;
+
+    if(!title || !subj){
+        document.getElementById('taskTitle').style.borderColor = !title ? 'var(--red)':'';
+        document.getElementById('taskSubject').style.borderColor = !subj ? 'var(--red)':'';
+        showToast('⚠️ Completa los campos requeridos'); return;
+    }
+
+    const newTask = { id:'t'+Date.now(), title, desc, subject:subj, priority:prior, date, status:'pendiente' };
+    tasks.unshift(newTask);
+    saveTasks(); closeModal(); render();
+    showToast('✅ Tarea agregada con éxito!');
+
+    // Reset form
+    ['taskTitle','taskDesc','taskDate'].forEach(id => document.getElementById(id).value='');
+    document.getElementById('taskSubject').value='';
+    document.getElementById('taskPriority').value='media';
+}
+
+function toggleSection(subject){
+    collapsedSections[subject] = !collapsedSections[subject];
+    localStorage.setItem('dm_collapsed', JSON.stringify(collapsedSections));
+    render();
+}
+
+/* ═══════════════════════════════════
+   FILTER
+═══════════════════════════════════ */
+function filterTasks(filter, btn){
+    currentFilter = filter;
+    document.querySelectorAll('.f-pill').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+}
+
+/* ═══════════════════════════════════
+   MODAL
+═══════════════════════════════════ */
+function openModal(){
+    document.getElementById('modalOverlay').classList.add('open');
+    document.body.style.overflow='hidden';
+    // Set default date to tomorrow
+    const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+    document.getElementById('taskDate').value = tomorrow.toISOString().split('T')[0];
+}
+function closeModal(){
+    document.getElementById('modalOverlay').classList.remove('open');
+    document.body.style.overflow='';
+    // Reset border colors
+    ['taskTitle','taskSubject'].forEach(id => { const el=document.getElementById(id); if(el) el.style.borderColor=''; });
+}
+function closeModalOutside(e){ if(e.target===document.getElementById('modalOverlay')) closeModal(); }
+
+// Close with Escape
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+/* ═══════════════════════════════════
+   TOAST
+═══════════════════════════════════ */
+let toastTimer;
+function showToast(msg){
+    const t = document.getElementById('toast');
+    t.innerText = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+/* ═══════════════════════════════════
+   MOBILE MENU
+═══════════════════════════════════ */
+function toggleMenu(){
+    document.getElementById('hamburger').classList.toggle('open');
+    document.getElementById('mobileMenu').classList.toggle('open');
+    document.body.style.overflow = document.getElementById('mobileMenu').classList.contains('open')?'hidden':'';
+}
+function closeMenu(){
+    document.getElementById('hamburger').classList.remove('open');
+    document.getElementById('mobileMenu').classList.remove('open');
+    document.body.style.overflow='';
+}
+
+/* ═══════════════════════════════════
+   HEADER SCROLL
+═══════════════════════════════════ */
+window.addEventListener('scroll',()=>{ document.getElementById('mainHdr').classList.toggle('scrolled',window.scrollY>20); });
+
+/* ═══════════════════════════════════
+   SCROLL REVEAL
+═══════════════════════════════════ */
+const rObs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>rObs.observe(el));
+
+/* ═══════════════════════════════════
+   COOKIES
+═══════════════════════════════════ */
+function showCookie(){ if(!localStorage.getItem('dmcookies')) setTimeout(()=>document.getElementById('cookieBanner').classList.add('show'),1500); }
+function acceptCookies(){ localStorage.setItem('dmcookies','accepted'); document.getElementById('cookieBanner').classList.remove('show'); }
+function declineCookies(){ localStorage.setItem('dmcookies','declined'); document.getElementById('cookieBanner').classList.remove('show'); }
+showCookie();
+
+/* ═══════════════════════════════════
+   INIT
+═══════════════════════════════════ */
+render();
+
+// Animate counters on load
+setTimeout(updateCounters, 400);
+</script>
+<script src="lang.js"></script>
+</body>
+</html>
